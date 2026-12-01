@@ -7,7 +7,6 @@ import {
   Heart,
   Globe,
   Cpu,
-  Shield,
   ArrowRight,
   ExternalLink,
   Users,
@@ -80,21 +79,11 @@ const ecosystemApps = [
     icon: <Cpu className="w-5 h-5" />,
     title: 'AETHELFORGE',
     description:
-      'Parametric CAD engine for designing real hardware. Two patents filed. The tool that builds what ET AI dreams.',
+      'Parametric CAD engine for designing real hardware. The tool that builds what ET AI dreams.',
     href: 'https://aethelforge.vercel.app',
     color: 'bg-purple-500/10 text-purple-600 dark:text-purple-400',
     external: true,
     status: 'Live',
-  },
-  {
-    icon: <Shield className="w-5 h-5" />,
-    title: 'Guardian',
-    description:
-      'Health monitoring and alert system. CPR scores, trend tracking, and real-time alerts when something needs attention.',
-    href: 'https://et-ai-guardian.vercel.app',
-    color: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
-    external: true,
-    status: 'Coming Soon',
   },
 ]
 
