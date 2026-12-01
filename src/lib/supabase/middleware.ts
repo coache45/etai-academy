@@ -8,19 +8,24 @@ export async function updateSession(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      // @supabase/ssr >= 0.5 getAll/setAll cookie API (S4, 2026-12-01).
+      // Same flow as before: mirror refreshed cookies onto the request (so
+      // server components see them) and onto the outgoing response.
       cookies: {
-        get(name: string) {
-          return request.cookies.get(name)?.value
+        getAll() {
+          return request.cookies.getAll()
         },
-        set(name: string, value: string, options: Record<string, unknown>) {
-          request.cookies.set(name, value)
+        setAll(cookiesToSet, headers) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
           supabaseResponse = NextResponse.next({ request })
-          supabaseResponse.cookies.set(name, value, options as Parameters<typeof supabaseResponse.cookies.set>[2])
-        },
-        remove(name: string, options: Record<string, unknown>) {
-          request.cookies.set(name, '')
-          supabaseResponse = NextResponse.next({ request })
-          supabaseResponse.cookies.set(name, '', options as Parameters<typeof supabaseResponse.cookies.set>[2])
+          cookiesToSet.forEach(({ name, value, options }) =>
+            supabaseResponse.cookies.set(name, value, options)
+          )
+          // Library-supplied no-cache headers so a CDN never caches a response
+          // that carries one user's auth cookies.
+          Object.entries(headers ?? {}).forEach(([key, value]) =>
+            supabaseResponse.headers.set(key, value)
+          )
         },
       },
     }
