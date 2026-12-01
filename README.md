@@ -1,9 +1,23 @@
 # ET AI ACADEMY (The AI Academy) — READ ME
-**Status front door · created 2026-07-19 · updated 2026-07-21 EOD — 🚀 LAUNCHED + P6 COMPLETE: Ada LIVE on academy.etaiworld.ai (Site URL switched) · /paths (5 journeys) + voice tutor (Pro-dark) + wave-4 content (29 items) · main @ 5b1e208 · remaining: primary-domain flip (Ernest, when local DNS resolves) + Stripe runbook) · ET AI, LLC · the free consumer academy — canonical working copy**
-> This folder (`C:\dev\etai-academy`) is the **canonical** working copy — `origin = github.com/coache45/etai-academy`, `main @ db3851b` (PR #38 — P5 payments plumbing; the commit the live deploy serves). Identity = repo id + remote, never folder name (the repo was formerly `etai-one-health`; GitHub redirects both names). Full operating rules: `CLAUDE.md` in this folder (auto-loads on connect).
+**Status front door · created 2026-07-19 · updated 2026-12-01 (S4 security batch) · main @ c630c59 + docs PR · primary domain https://academy.etaiworld.ai · ET AI, LLC · the free consumer academy — canonical working copy**
+> This folder (`C:\dev\etai-academy`) is the **canonical** working copy — `origin = github.com/coache45/etai-academy`. Identity = repo id + remote, never folder name (the repo was formerly `etai-one-health`; GitHub redirects both names). Full operating rules: `CLAUDE.md` in this folder (auto-loads on connect).
+
+## Current state (verified 2026-12-01)
+- **main:** `c630c59` (PR #48) + this docs refresh. Vercel deploys `main` → production; branches → previews (SSO-protected).
+- **Primary domain:** https://academy.etaiworld.ai (`etai-academy.vercel.app` still serves).
+- **Ada (tutor): OFF in production** — `TUTOR_ENABLED=false` (2026-12-01, containment). Do not flip without Ernest's LFG.
+- **Vercel Firewall denies `/api/guides*`** — those routes have no auth; they need an admin check before the rule can be lifted.
+- **Supabase (S1, 2026-12-01):** content tables are read-only to users; `profiles` lets a user edit only `display_name`, `full_name`, `avatar_url`, `onboarding_completed`.
+- **Security headers:** Next 14.2.35 + five security headers + auth-callback open-redirect fix (A5, PR #46); `Content-Security-Policy-Report-Only` added (S4, PR #47) — report-only, review console reports before enforcing.
+- **Auth library:** `@supabase/ssr` 0.12.7 (`getAll`/`setAll` cookies) + `@supabase/supabase-js` 2.120.0 (S4, PR #48). Signed-in login/refresh not yet hand-tested after the upgrade.
+- **Homepage:** confidential items removed (A4, PR #45).
+
+## History — superseded state stamps
+- 2026-07-21 EOD stamp (superseded 2026-12-01): "LAUNCHED + P6 COMPLETE: Ada LIVE on academy.etaiworld.ai (Site URL switched) · /paths (5 journeys) + voice tutor (Pro-dark) + wave-4 content (29 items) · main @ 5b1e208 · remaining: primary-domain flip + Stripe runbook". Ada has since been turned OFF (containment) and the primary domain is academy.etaiworld.ai.
+- Earlier canonical-copy note cited `main @ db3851b` (PR #38 — P5 payments plumbing) as the live commit.
 
 ## What this is
-The **free public learning hub**: 130+ ELI5 Guides (`/guides`), O-Spot podcast page, mini-courses (coming soon), auth flow (`/login`, `/signup`, `/onboarding`). Live: **https://etai-academy.vercel.app** → future custom domain TBD. ONE Health is a SEPARATE app (etai-one-health.vercel.app) — the Academy links out to it; never re-introduce dashboard/health routes here.
+The **free public learning hub**: 130+ ELI5 Guides (`/guides`), O-Spot podcast page, mini-courses (coming soon), auth flow (`/login`, `/signup`, `/onboarding`). Live: **https://academy.etaiworld.ai** (primary; `etai-academy.vercel.app` also serves). ONE Health is a SEPARATE app (etai-one-health.vercel.app) — the Academy links out to it; never re-introduce dashboard/health routes here.
 
 ## ✅ 2026-07-21 (evening) — Ada smoke test ALL GREEN · 2 bugs killed · P5 payments plumbing SHIPPED DARK (PRs #37–#38)
 Ernest's full preview smoke test passed every item (demo, Google-on-preview, grounded streams, tone levels, quiz, share, streak, kind refusals). The preview gate caught two real bugs first, both fixed in PR #37: auth redirects pinned to `NEXT_PUBLIC_APP_URL` (now `window.location.origin` + Supabase preview-wildcard allow-list) and **`createServiceClient` was cookie-sighted** — signed-in users' server RPCs ran as `authenticated` and failed 42501 (fix: delegate to the bare admin client; lesson: service clients must be cookie-blind). **P5 (PR #38):** `stripe-webhook` Edge Function DEPLOYED + proven with synthetic signed events (signature/idempotency/founder-cap/lifecycle; fails closed w/o secret); `stripe_events` ledger + `claim_founder_slot()` RPC; /me upgrade card + Pro/Founder badges render only when Stripe env URLs exist — invisible today. **Ernest's flip runbook: `_ops\RUNBOOK_Stripe_Flip_On.md`.**

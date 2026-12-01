@@ -5,11 +5,13 @@
 - **Stack**: Next.js 14, TypeScript, Tailwind CSS, Supabase
 - **Repo**: github.com/coache45/etai-academy
 - **Source dir**: `src/` (all app code lives under `src/`, path alias `@/*` → `./src/*`)
-- **Production**: etai-academy.vercel.app (main branch)
+- **Production**: https://academy.etaiworld.ai (primary; also etai-academy.vercel.app) — main branch
 - **Brand**: Navy #1B2A4A, Gold #C9A84C — "Bringing AI Down to Earth"
 
-## Canonical location (verified 2026-06-07 · stamp synced 2026-07-21)
-- **Canonical working copy**: `C:\dev\etai-academy` — origin `github.com/coache45/etai-academy`, `main` @ `db3851b` (live deploy — #22–#38: Upgrade + P1 entitlements + Ada + P3 magnet + middleware fix + P4 immersive [LIVE] + preview-auth/service-client fixes + P5 payments plumbing [dark until Stripe wired per _ops/RUNBOOK_Stripe_Flip_On.md]; Ada smoke-tested green, prod flip = TUTOR_ENABLED env). `core.autocrlf=false` is set here to stop the Windows/OneDrive CRLF churn that plagues the other copies.
+## Canonical location (verified 2026-06-07 · stamp synced 2026-12-01)
+- **Canonical working copy**: `C:\dev\etai-academy` — origin `github.com/coache45/etai-academy`, `main` @ `c630c59` (PR #48) + docs refresh. `core.autocrlf=false` is set here to stop the Windows/OneDrive CRLF churn that plagues the other copies.
+- **Live state 2026-12-01:** Ada tutor OFF in prod (`TUTOR_ENABLED=false`, containment) · Vercel Firewall denies `/api/guides*` (no-auth routes; needs an admin check before lifting) · Supabase S1: content tables read-only to users, `profiles` user-editable only on `display_name`/`full_name`/`avatar_url`/`onboarding_completed` · Next 14.2.35 + security headers (A5, PR #46) · CSP report-only (S4, PR #47) · `@supabase/ssr` 0.12.7 getAll/setAll (S4, PR #48) · homepage confidential items removed (A4, PR #45).
+- **History:** the 2026-07-21 stamp read `main @ db3851b` (#22–#38, P5 payments plumbing dark, Ada smoke-tested green, prod flip = `TUTOR_ENABLED`). Superseded 2026-12-01 — Ada is now OFF in prod by decision.
 - **Canonical remote**: `github.com/coache45/etai-academy` (repo id 1177761765 — formerly `etai-one-health`; GitHub auto-redirects, so a clone's remote URL may read either name). Identity = repo id + commits, never the folder name.
 - **Stale copies — do NOT edit, do NOT treat as canonical** (full sweep: `Project 2 — The AI Academy/ETAI-Academy-Sweep-Report.md`):
   - `…\OneDrive\…\Projects\etai-one-health` — same repo, stuck on branch `chore/academy-cleanup`, OneDrive CRLF-corrupted. The Cowork folder "Project 2 — The AI Academy" is an empty subfolder inside it.
