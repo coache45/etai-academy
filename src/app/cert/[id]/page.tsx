@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
+import { buttonVariants } from '@/components/ui/button'
 
 // Public certificate page (cert_shares is public-read by link).
 export const dynamic = 'force-dynamic'
@@ -45,55 +46,38 @@ export default async function CertificatePage({ params }: { params: { id: string
   })
 
   return (
-    <div className="min-h-screen bg-space-hero">
-      <main className="relative z-10 mx-auto flex min-h-screen max-w-2xl flex-col items-center justify-center px-4 py-12">
-        {/* The certificate */}
-        <div className="w-full rounded-3xl bg-gradient-to-br from-[#F49E08] via-[#C9A84C] to-[#0A72D2] p-[3px] shadow-2xl shadow-[#00B3ED]/20">
-          <div className="rounded-3xl bg-[#061233] px-8 py-12 text-center sm:px-14">
-            <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#7FD6FF]">
-              ET AI Academy
-            </p>
-            <h1 className="mt-2 text-2xl font-black text-white sm:text-3xl">
-              Certificate of <span className="text-gold-gradient">Achievement</span>
-            </h1>
+    <main className="mx-auto flex max-w-2xl flex-col items-center px-5 pb-8 pt-14 sm:pt-20">
+      {/* The certificate */}
+      <div className="w-full rounded-[2rem] border border-ea-cyan/40 bg-ea-card px-8 py-14 text-center shadow-glow sm:px-14">
+        <p className="text-base font-bold text-white">ET AI Academy</p>
+        <h1 className="ea-display mt-3 text-4xl text-white sm:text-5xl">Certificate of Achievement</h1>
 
-            <div className="mt-8 text-7xl">{cert.emoji}</div>
-            <p className="mt-4 text-sm uppercase tracking-widest text-white/40">awarded to</p>
-            <p className="mt-2 text-3xl font-black text-gold-gradient sm:text-4xl">
-              {cert.learner_name}
-            </p>
-            <p className="mt-4 text-lg font-semibold text-white/80">
-              for reaching <span className="text-ai-gradient font-black">{cert.label}</span> on the
-              Academy Ladder
-            </p>
-            <p className="mt-6 text-sm text-white/40">{date}</p>
-
-            <div className="mx-auto mt-8 h-px w-2/3 bg-gradient-to-r from-transparent via-[#C9A84C]/60 to-transparent" />
-            <p className="mt-4 text-xs italic text-white/40">
-              Bringing AI Down to Earth &mdash; one lesson at a time
-            </p>
-          </div>
+        <div className="mt-10 text-7xl" aria-hidden="true">
+          {cert.emoji}
         </div>
+        <p className="mt-6 text-base text-ea-muted">Awarded to</p>
+        <p className="ea-heading mt-2 text-4xl text-ea-cyan sm:text-5xl">{cert.learner_name}</p>
+        <p className="mt-6 text-xl text-ea-body">
+          for reaching <span className="font-bold text-white">{cert.label}</span> on the Academy Ladder
+        </p>
+        <p className="mt-6 text-base text-ea-muted">{date}</p>
 
-        {/* CTA */}
-        <div className="mt-8 text-center">
-          <p className="text-sm text-white/50">Earn yours — free, in plain English.</p>
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/signup"
-              className="rounded-xl bg-[#C9A84C] px-6 py-3 text-sm font-bold text-[#061233] transition-colors hover:bg-[#d4b55a]"
-            >
-              Start learning free
-            </Link>
-            <Link
-              href="/guides"
-              className="rounded-xl border border-white/25 bg-white/5 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
-            >
-              Browse the library
-            </Link>
-          </div>
+        <div className="mx-auto mt-10 h-px w-2/3 bg-white/15" />
+        <p className="mt-6 text-base text-ea-muted">Bringing AI Down to Earth, one lesson at a time</p>
+      </div>
+
+      {/* CTA */}
+      <div className="mt-14 text-center">
+        <p className="text-lg text-ea-body">Earn yours. Free, in plain English.</p>
+        <div className="mt-6 flex flex-col items-center gap-4 sm:flex-row">
+          <Link href="/signup" className={buttonVariants({ size: 'lg' })}>
+            Start learning free
+          </Link>
+          <Link href="/guides" className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+            Browse the library
+          </Link>
         </div>
-      </main>
-    </div>
+      </div>
+    </main>
   )
 }

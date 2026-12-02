@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import TutorChat from '@/components/tutor/TutorChat'
 import { getEntitlements } from '@/lib/entitlements'
 import { isTutorEnabled } from '@/lib/tutor/flag'
+import { buttonVariants } from '@/components/ui/button'
 
 // Per-user page — always render at request time with the signed-in user's session.
 export const dynamic = 'force-dynamic'
@@ -41,54 +42,28 @@ export default async function TutorPage() {
   const voiceEnabled = ents.voiceTutor
 
   return (
-    <div className={`flex min-h-screen flex-col bg-[#FBF8F1]${premium ? ' theme-aurora' : ''}`}>
-      <header className="border-b border-[#1B2A4A]/5 bg-[#FBF8F1]">
-        <div className="mx-auto max-w-3xl px-4 py-4">
-          <div className="flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#C9A84C]">
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                  <path d="M8 2L14 6V14H2V6L8 2Z" fill="#1B2A4A" />
-                </svg>
-              </div>
-              <span className="text-sm font-bold text-[#1B2A4A]">ET AI Academy</span>
-            </Link>
-            <div className="flex items-center gap-2">
-              {premium && (
-                <span className="rounded-full border border-[#C9A84C]/40 bg-[#C9A84C]/10 px-3 py-1.5 text-xs font-bold text-[#C9A84C]">
-                  ✨ Aurora
-                </span>
-              )}
-              {streak > 0 && (
-                <span className="rounded-full bg-[#C9A84C]/15 px-3 py-1.5 text-xs font-bold text-[#C9A84C]">
-                  🔥 {streak}
-                </span>
-              )}
-              <Link
-                href="/me"
-                className="rounded-lg border border-[#1B2A4A]/15 px-4 py-2 text-xs font-semibold text-[#1B2A4A] transition-colors hover:bg-[#1B2A4A]/5"
-              >
-                My Progress
-              </Link>
-              <Link
-                href="/explore"
-                className="rounded-lg bg-[#1B2A4A] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1B2A4A]/90"
-              >
-                Explore
-              </Link>
-            </div>
-          </div>
+    <div className={`flex flex-col${premium ? ' theme-aurora' : ''}`}>
+      {(premium || streak > 0) && (
+        <div className="mx-auto flex w-full max-w-3xl items-center gap-2 px-4 pt-6">
+          {premium && (
+            <span className="rounded-full border border-ea-gold/40 px-3 py-1.5 text-sm font-bold text-ea-gold">Aurora</span>
+          )}
+          {streak > 0 && (
+            <span className="rounded-full border border-white/20 px-3 py-1.5 text-sm font-bold text-white">
+              {streak}-day streak
+            </span>
+          )}
         </div>
-      </header>
+      )}
 
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 py-6">
-        <div className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-[#1B2A4A]/8 shadow-sm" style={{ minHeight: '70vh' }}>
+        <div className="flex flex-1 flex-col overflow-hidden rounded-3xl border border-white/10" style={{ minHeight: '70vh' }}>
           <TutorChat tutorEnabled voiceEnabled={voiceEnabled} />
         </div>
-        <p className="mt-3 text-center text-[11px] text-[#1B2A4A]/35">
+        <p className="mt-4 text-center text-sm text-ea-muted">
           Ada teaches — she doesn&apos;t give personal medical or financial advice. Conversations are saved to your
           account only. See{' '}
-          <Link href="/trust" className="underline hover:text-[#1B2A4A]/60">
+          <Link href="/trust" className="underline hover:text-white">
             Trust &amp; Privacy
           </Link>
           .
@@ -101,17 +76,15 @@ export default async function TutorPage() {
 /** Shown at /tutor while TUTOR_ENABLED is off. Friendly, with a way forward. */
 function TutorPaused() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#FBF8F1] px-4 text-center">
+    <main className="flex flex-col items-center px-5 pt-24 text-center">
       <span className="text-4xl" aria-hidden="true">
         📖
       </span>
-      <p className="mt-4 text-lg font-bold text-[#1B2A4A]">Ada is taking a break. Try the ELI5 Guides.</p>
-      <Link
-        href="/guides"
-        className="mt-5 inline-block rounded-xl bg-[#C9A84C] px-6 py-3 text-sm font-bold text-[#1B2A4A] transition-colors hover:bg-[#d4b55a]"
-      >
-        Browse ELI5 Guides
+      <p className="ea-heading mt-6 text-3xl text-white">Ada is taking a break.</p>
+      <p className="mt-3 text-lg text-ea-body">Every lesson in the library is still open.</p>
+      <Link href="/guides" className={`${buttonVariants({ size: 'lg' })} mt-8`}>
+        Go to the library
       </Link>
-    </div>
+    </main>
   )
 }

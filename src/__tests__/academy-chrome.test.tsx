@@ -12,7 +12,14 @@ import type { ReactElement } from 'react'
 
 // --- Boundary mocks: no network, no WebGL, no Next runtime -----------------
 vi.mock('next/font/google', () => ({ Inter: () => ({ className: 'inter' }) }))
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
+// usePathname: the shared header (SiteNav) marks the current section.
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  usePathname: () => '/',
+  notFound: () => {
+    throw new Error('NEXT_NOT_FOUND')
+  },
+}))
 vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({ auth: {} }) }))
 vi.mock('@/lib/guides/queries', () => ({
   fetchPublishedGuides: async () => [
@@ -42,8 +49,15 @@ import GuidesPage from '@/app/guides/page'
 import LoginPage from '@/app/(auth)/login/page'
 import NotFound from '@/app/not-found'
 import { buttonVariants } from '@/components/ui/button'
+import PodcastPage from '@/app/podcast/page'
+import ExplorePage from '@/app/explore/page'
+import { isExploreEnabled, isPodcastEnabled } from '@/lib/flags'
+import { LEARNING_PATHS, stepHref } from '@/lib/paths'
 
 const OLD_PALETTE = /#F5C842|#1E6FBF|#F8F9FA/i
+// The pre-2026-12-02 Academy skin: navy-on-cream. Replaced by the etaiworld.ai look
+// (black, white type, cyan pills); navy survives only inside the PoweredByBadge.
+const CREAM_SKIN = /#FBF8F1/i
 
 const ONE_HEALTH_APP = 'https://etai-one-health.vercel.app'
 
@@ -69,8 +83,26 @@ describe.each(routes)('%s chrome', (_route, renderRoute) => {
     const html = await renderRoute()
     expect(html).toMatch(/ET AI(<\/span>\s*<span[^>]*>| )Academy/)
     expect(html).toContain('Extraterrestrial AI')
-    expect(html).toContain('#1B2A4A')
-    expect(html).toContain('#C9A84C')
+    // 2026-12-02 redesign: the page palette moved to black + cyan (Tailwind `ea-*`
+    // tokens), so we no longer assert navy/gold hexes in the page. The badge keeps
+    // its brand colours, and the footer must carry the way back to etaiworld.ai.
+    expect(html).toContain('Bringing AI Down to Earth')
+    expect(html).toContain('href="https://www.etaiworld.ai"')
+    expect(html).toContain('href="/trust"')
+  })
+
+  it('uses the shared header: Guides and Learning Paths, big tap targets', async () => {
+    const html = await renderRoute()
+    expect(html).toMatch(/<nav aria-label="Main"[\s\S]*?href="\/guides"[\s\S]*?>Guides<\/a>[\s\S]*?href="\/paths"[\s\S]*?>Learning Paths<\/a>/)
+    expect(html).toMatch(/<a(?=[^>]*href="\/login")(?=[^>]*min-h-\[48px\])[^>]*>Sign in<\/a>/)
+    // exactly one site header and one site footer per page
+    expect(html.match(/<header/g)?.length).toBe(1)
+    expect(html.match(/<footer/g)?.length).toBe(1)
+  })
+
+  it('has no navy-on-cream page skin left', async () => {
+    const html = await renderRoute()
+    expect(html).not.toMatch(CREAM_SKIN)
   })
 
   it('does not link out to the ONE Health app from /', async () => {
@@ -109,10 +141,104 @@ describe('/ Ecosystem card', () => {
 })
 
 describe('Button variants', () => {
-  it.each(['default', 'gold', 'outline', 'secondary', 'link'] as const)(
+  // Updated 2026-12-02: the rule is now the etaiworld.ai palette. No variant may use
+  // the retired ONE Health colours, the old navy/cream skin, or gold as a button fill
+  // (gold is a logo accent only). `gold` survives as an alias of the cyan primary.
+  it.each(['default', 'primary', 'gold', 'outline', 'secondary', 'link'] as const)(
     '%s uses the Academy palette only',
     (variant) => {
-      expect(buttonVariants({ variant })).not.toMatch(OLD_PALETTE)
+      const cls = buttonVariants({ variant })
+      expect(cls).not.toMatch(OLD_PALETTE)
+      expect(cls).not.toMatch(/#1B2A4A|#FBF8F1/i)
+      expect(cls).not.toMatch(/bg-\[#C9A84C\]|bg-ea-gold/)
     },
   )
+
+  it('primary is a cyan pill with black text; outline is white', () => {
+    expect(buttonVariants()).toMatch(/bg-ea-cyan/)
+    expect(buttonVariants()).toMatch(/text-black/)
+    expect(buttonVariants()).toMatch(/rounded-full/)
+    expect(buttonVariants({ variant: 'gold' })).toBe(buttonVariants({ variant: 'primary' }))
+    expect(buttonVariants({ variant: 'outline' })).toMatch(/border-white/)
+  })
+
+  it.each(['default', 'sm', 'lg'] as const)('size %s is at least 48px tall with 16px+ text', (size) => {
+    const cls = buttonVariants({ size })
+    expect(cls).toMatch(/min-h-\[(48|56)px\]/)
+    expect(cls).toMatch(/text-(base|lg)/)
+  })
+})
+
+describe('Parked surfaces (PODCAST_ENABLED / EXPLORE_ENABLED unset)', () => {
+  const linkedRoutes: Array<[string, () => Promise<string>]> = [
+    ['/', async () => render(<HomePage />)],
+    ['/guides', async () => render(await GuidesPage({ searchParams: {} }))],
+  ]
+
+  it.each(linkedRoutes)('%s does not link to /podcast or /explore', async (_r, renderRoute) => {
+    delete process.env.PODCAST_ENABLED
+    delete process.env.EXPLORE_ENABLED
+    const html = await renderRoute()
+    expect(html).not.toMatch(/href="\/podcast/)
+    expect(html).not.toMatch(/href="\/explore/)
+    expect(html).not.toMatch(/O-Spot/)
+  })
+
+  it('flags default to off and turn on only for the exact string "true"', () => {
+    delete process.env.PODCAST_ENABLED
+    delete process.env.EXPLORE_ENABLED
+    expect(isPodcastEnabled()).toBe(false)
+    expect(isExploreEnabled()).toBe(false)
+    process.env.PODCAST_ENABLED = '1'
+    process.env.EXPLORE_ENABLED = 'TRUE'
+    expect(isPodcastEnabled()).toBe(false)
+    expect(isExploreEnabled()).toBe(false)
+    process.env.PODCAST_ENABLED = 'true'
+    process.env.EXPLORE_ENABLED = 'true'
+    expect(isPodcastEnabled()).toBe(true)
+    expect(isExploreEnabled()).toBe(true)
+    delete process.env.PODCAST_ENABLED
+    delete process.env.EXPLORE_ENABLED
+  })
+
+  it('/podcast and /explore 404 while their flags are off', async () => {
+    delete process.env.PODCAST_ENABLED
+    delete process.env.EXPLORE_ENABLED
+    await expect(PodcastPage()).rejects.toThrow('NEXT_NOT_FOUND')
+    await expect(ExplorePage()).rejects.toThrow('NEXT_NOT_FOUND')
+  })
+
+  it('path steps that live under /explore are unlinked while it is off', () => {
+    for (const path of LEARNING_PATHS) {
+      for (const step of path.steps) {
+        const href = stepHref(step, false)
+        if (step.type === 'content') expect(href).toBeNull()
+        else expect(href).toBe(`/guides/${step.slug}`)
+      }
+    }
+    expect(stepHref({ type: 'content', slug: 'x', title: 'x' }, true)).toBe('/explore/x')
+  })
+})
+
+describe('/ landing', () => {
+  it('has one primary action in the hero and the five calm sections', () => {
+    delete process.env.TUTOR_ENABLED
+    const html = render(<HomePage />)
+    expect(html).toContain('AI, explained like you&#x27;re five.')
+    expect(html).toMatch(/<a(?=[^>]*href="\/guides")(?=[^>]*bg-ea-cyan)[^>]*>Start reading<\/a>/)
+    expect(html).toMatch(/<a(?=[^>]*href="\/paths")(?=[^>]*border-white)[^>]*>Follow a path<\/a>/)
+    for (const t of ['AI Basics', 'Tools', 'Business', 'Relationships', 'Manufacturing', 'Health']) {
+      expect(html).toContain(`>${t}</span>`)
+    }
+    expect(html).toContain('Start here')
+  })
+
+  it('has no Ask Ada, no guardian, no ONE Health, no ecosystem or O-Spot clutter', () => {
+    delete process.env.TUTOR_ENABLED
+    const html = render(<HomePage />)
+    expect(html).not.toMatch(/Ask Ada/)
+    expect(html).not.toMatch(/guardian/i)
+    expect(html).not.toMatch(/ONE Health/i)
+    expect(html).not.toMatch(/Language Academy|AETHELFORGE|Earth Station|holo-badge/)
+  })
 })

@@ -16,7 +16,22 @@ const config: Config = {
       },
     },
     extend: {
+      fontFamily: {
+        // The etaiworld.ai look (2026-12-02): one heavy grotesque, no web-font download.
+        sans: ['"Helvetica Neue"', 'Helvetica', 'Arial', 'sans-serif'],
+      },
       colors: {
+        // Academy palette, matched to etaiworld.ai (2026-12-02).
+        ea: {
+          black: '#000000', // page
+          card: '#111111', // cards, inputs
+          raised: '#1A1A1A', // hover / nested surfaces
+          line: 'rgba(255,255,255,0.14)', // hairlines and outlines
+          body: '#C8C8C8', // body copy on black (AA: 12.6:1)
+          muted: '#9A9A9A', // secondary copy on black (AA: 7.4:1)
+          cyan: '#00F0FF', // the one accent: primary pills, focus, glows
+          gold: '#C9A84C', // logo mark only, never a button
+        },
         // ET AI Brand Colors
         cosmic: {
           navy: '#1B2A4A',
@@ -60,6 +75,10 @@ const config: Config = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
+      },
+      boxShadow: {
+        glow: '0 0 40px rgba(0,240,255,0.25)',
+        'glow-sm': '0 0 24px rgba(0,240,255,0.18)',
       },
       borderRadius: {
         lg: 'var(--radius)',

@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { getEntitlements } from '@/lib/entitlements'
-import { LEARNING_PATHS, stepHref } from '@/lib/paths'
+import { reachableSteps, stepHref, visiblePaths } from '@/lib/paths'
+import { buttonVariants } from '@/components/ui/button'
 import { isTutorEnabled } from '@/lib/tutor/flag'
 
 // Public page; progress overlay + Pro gate appear for signed-in users.
@@ -37,165 +38,125 @@ export default async function PathsPage() {
     personalized = getEntitlements(prof ?? null).learningPaths
   }
 
+  const paths = visiblePaths()
+
   return (
-    <div className="min-h-screen bg-[#FBF8F1]">
-      <header className="border-b border-[#1B2A4A]/5 bg-[#FBF8F1]">
-        <div className="mx-auto max-w-4xl px-4 py-4">
-          <div className="flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-br from-[#F49E08] to-[#C9A84C]">
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                  <path d="M8 2L14 6V14H2V6L8 2Z" fill="#061233" />
-                </svg>
-              </div>
-              <span className="text-sm font-black tracking-tight">
-                <span className="text-gold-gradient">ET</span>{' '}
-                <span className="text-ai-gradient">AI</span>{' '}
-                <span className="font-bold text-[#1B2A4A]">Academy</span>
-              </span>
-            </Link>
-            <div className="flex items-center gap-2">
-              {tutorEnabled && (
-                <Link
-                  href="/tutor"
-                  className="rounded-lg border border-[#00B3ED]/40 bg-[#00B3ED]/10 px-4 py-2 text-xs font-bold text-[#0A72D2] transition-colors hover:bg-[#00B3ED]/20"
-                >
-                  🤖 Ask Ada
-                </Link>
-              )}
-              <Link
-                href="/explore"
-                className="rounded-lg bg-[#1B2A4A] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1B2A4A]/90"
-              >
-                Explore
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
+    <main className="mx-auto max-w-6xl px-5 pb-8 pt-16 sm:px-8 sm:pt-24">
+      <h1 className="ea-display text-5xl text-white sm:text-7xl">Learning paths</h1>
+      <p className="mt-5 max-w-xl text-xl leading-relaxed text-ea-body">
+        A few lessons in a sensible order. Pick one and follow it to the end.
+      </p>
+      {!user && (
+        <p className="mt-4 text-lg text-ea-muted">
+          <Link href="/login" className="font-bold text-white underline decoration-ea-cyan decoration-2 underline-offset-4">
+            Sign in
+          </Link>{' '}
+          to keep track of where you are.
+        </p>
+      )}
 
-      <main className="mx-auto max-w-4xl px-4 py-10">
-        <div className="mb-10 text-center">
-          <span className="text-4xl">🧭</span>
-          <h1 className="mt-3 text-3xl font-black text-[#1B2A4A] sm:text-4xl">
-            Learning <span className="text-ai-gradient">Paths</span>
-          </h1>
-          <p className="mt-2 text-lg text-[#1B2A4A]/50">
-            Follow a trail instead of wandering the library — five lessons, one destination
-          </p>
-          {!user && (
-            <p className="mt-2 text-sm text-[#1B2A4A]/40">
-              <Link href="/login" className="font-semibold text-[#C9A84C] hover:underline">
-                Sign in
-              </Link>{' '}
-              to track your progress along each path.
-            </p>
-          )}
-        </div>
-
-        <div className="space-y-8">
-          {LEARNING_PATHS.map((path) => {
-            const done = path.steps.filter((s) => completed.has(`${s.type}:${s.slug}`)).length
-            const nextIdx = path.steps.findIndex((s) => !completed.has(`${s.type}:${s.slug}`))
-            const pct = Math.round((done / path.steps.length) * 100)
-            return (
-              <section key={path.id} className="rounded-2xl border border-[#1B2A4A]/8 bg-white p-6 shadow-sm">
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="text-3xl">{path.emoji}</span>
-                  <div className="min-w-0 flex-1">
-                    <h2 className="text-xl font-black text-[#1B2A4A]">{path.title}</h2>
-                    <p className="text-sm text-[#1B2A4A]/50">{path.blurb}</p>
-                  </div>
-                  {user && (
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-bold ${
-                        pct === 100 ? 'bg-emerald-50 text-emerald-700' : 'bg-[#00B3ED]/10 text-[#0A72D2]'
-                      }`}
-                    >
-                      {pct === 100 ? '✓ Complete' : `${done}/${path.steps.length}`}
+      <div className="mt-16 max-w-4xl space-y-10">
+        {paths.map((path) => {
+          const reachable = reachableSteps(path)
+          const done = path.steps.filter((s) => completed.has(`${s.type}:${s.slug}`)).length
+          const nextStep = reachable.find((s) => !completed.has(`${s.type}:${s.slug}`))
+          const nextHref = nextStep ? stepHref(nextStep) : null
+          const pct = Math.round((done / path.steps.length) * 100)
+          const started = Boolean(user) && done > 0
+          return (
+            <section key={path.id} aria-labelledby={`path-${path.id}`} className="ea-card p-7 sm:p-10">
+              <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0">
+                  <h2 id={`path-${path.id}`} className="ea-heading text-3xl text-white sm:text-4xl">
+                    <span aria-hidden="true" className="mr-3">
+                      {path.emoji}
                     </span>
+                    {path.title}
+                  </h2>
+                  <p className="mt-3 max-w-lg text-lg leading-relaxed text-ea-body">{path.blurb}</p>
+                  {user && (
+                    <p className="mt-3 text-base font-semibold text-ea-cyan">
+                      {pct === 100 ? 'Complete' : `${done} of ${path.steps.length} done`}
+                    </p>
                   )}
                 </div>
-                {user && (
-                  <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-[#1B2A4A]/8">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#C9A84C] to-[#00B3ED]"
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
+                {nextHref && (
+                  <Link href={nextHref} className={`${buttonVariants({ size: 'lg' })} shrink-0`}>
+                    {started ? 'Next up' : 'Start'}
+                  </Link>
                 )}
-                <ol className="mt-5 space-y-2">
-                  {path.steps.map((step, i) => {
-                    const isDone = completed.has(`${step.type}:${step.slug}`)
-                    const isNext = user && i === nextIdx
-                    return (
-                      <li key={step.slug}>
+              </div>
+
+              {user && (
+                <div className="mt-6 h-2 w-full overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+                  <div className="h-full rounded-full bg-ea-cyan" style={{ width: `${pct}%` }} />
+                </div>
+              )}
+
+              <ol className="mt-8 divide-y divide-white/10 border-y border-white/10">
+                {path.steps.map((step, i) => {
+                  const href = stepHref(step)
+                  const isDone = completed.has(`${step.type}:${step.slug}`)
+                  const isNext = Boolean(user) && step === nextStep
+                  const row = (
+                    <>
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-base font-bold ${
+                          isDone || isNext ? 'bg-ea-cyan text-black' : 'border border-white/25 text-white'
+                        }`}
+                      >
+                        {isDone ? '✓' : i + 1}
+                      </span>
+                      <span
+                        className={`flex-1 text-lg font-semibold ${
+                          !href ? 'text-ea-muted' : isDone ? 'text-ea-muted line-through decoration-1' : 'text-white'
+                        }`}
+                      >
+                        {step.title}
+                      </span>
+                      {!href && <span className="shrink-0 text-sm text-ea-muted">Coming soon</span>}
+                      {href && isNext && <span className="shrink-0 text-base font-bold text-ea-cyan">Next up</span>}
+                    </>
+                  )
+                  return (
+                    <li key={step.slug}>
+                      {href ? (
                         <Link
-                          href={stepHref(step)}
-                          className={`flex items-center gap-3 rounded-xl border px-4 py-3 transition-colors ${
-                            isNext
-                              ? 'border-[#00B3ED]/50 bg-[#00B3ED]/5 hover:bg-[#00B3ED]/10'
-                              : 'border-[#1B2A4A]/8 hover:bg-[#1B2A4A]/[0.03]'
-                          }`}
+                          href={href}
+                          aria-current={isNext ? 'step' : undefined}
+                          className="flex min-h-[64px] items-center gap-4 py-3 transition-colors hover:bg-white/[0.04] sm:px-3"
                         >
-                          <span
-                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                              isDone
-                                ? 'bg-emerald-100 text-emerald-700'
-                                : isNext
-                                  ? 'bg-[#00B3ED] text-white'
-                                  : 'bg-[#1B2A4A]/8 text-[#1B2A4A]/50'
-                            }`}
-                          >
-                            {isDone ? '✓' : i + 1}
-                          </span>
-                          <span
-                            className={`flex-1 text-sm font-semibold ${
-                              isDone ? 'text-[#1B2A4A]/40 line-through decoration-1' : 'text-[#1B2A4A]'
-                            }`}
-                          >
-                            {step.title}
-                          </span>
-                          {isNext && (
-                            <span className="text-xs font-bold text-[#0A72D2]">Next up →</span>
-                          )}
+                          {row}
                         </Link>
-                      </li>
-                    )
-                  })}
-                </ol>
-              </section>
-            )
-          })}
+                      ) : (
+                        <div className="flex min-h-[64px] items-center gap-4 py-3 sm:px-3">{row}</div>
+                      )}
+                    </li>
+                  )
+                })}
+              </ol>
+            </section>
+          )
+        })}
+      </div>
+
+      {/* Personalized path — Pro perk (built by Ada, so hidden while the tutor is off) */}
+      {tutorEnabled && (
+        <div className="mt-16 max-w-4xl ea-card p-8 sm:p-10">
+          <p className="ea-heading text-2xl text-white">Want a path built just for you?</p>
+          <p className="mt-2 text-lg text-ea-body">
+            Ada can look at what you&apos;ve finished and what you&apos;re curious about, then chart your next
+            five lessons.
+          </p>
+          {personalized ? (
+            <Link href="/tutor" className={`${buttonVariants({ size: 'lg' })} mt-6`}>
+              Ask Ada to build my path
+            </Link>
+          ) : (
+            <p className="mt-6 text-base font-semibold text-ea-muted">A Pro perk, unlocking with the Pro launch.</p>
+          )}
         </div>
-
-        {/* Personalized path — Pro perk (built by Ada, so hidden while the tutor is off) */}
-        {tutorEnabled && (
-          <div className="mt-10 rounded-2xl border border-[#C9A84C]/30 bg-[#C9A84C]/5 p-6 text-center">
-            <p className="text-lg font-black text-[#1B2A4A]">Want a path built just for you?</p>
-            <p className="mt-1 text-sm text-[#1B2A4A]/50">
-              Ada can look at what you&apos;ve finished and what you&apos;re curious about, then chart
-              your next five lessons.
-            </p>
-            {personalized ? (
-              <Link
-                href="/tutor"
-                className="mt-4 inline-block rounded-xl bg-[#C9A84C] px-6 py-3 text-sm font-bold text-[#1B2A4A] transition-colors hover:bg-[#d4b55a]"
-              >
-                🤖 Ask Ada to build my path
-              </Link>
-            ) : (
-              <span className="mt-4 inline-block rounded-full border border-[#C9A84C]/40 bg-white px-5 py-2.5 text-sm font-bold text-[#C9A84C]">
-                ✨ A Pro perk — unlocking with the Pro launch
-              </span>
-            )}
-          </div>
-        )}
-      </main>
-
-      <footer className="mt-10 border-t border-[#1B2A4A]/5 py-6 text-center">
-        <p className="text-xs text-[#1B2A4A]/30">ET AI Academy &middot; Bringing AI Down to Earth</p>
-      </footer>
-    </div>
+      )}
+    </main>
   )
 }

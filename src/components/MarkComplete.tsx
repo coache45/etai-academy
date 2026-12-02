@@ -31,8 +31,11 @@ export function MarkComplete({
 
   if (state === 'done') {
     return (
-      <span className="inline-flex items-center gap-2 rounded-xl bg-emerald-50 px-5 py-2.5 text-sm font-bold text-emerald-700">
-        ✓ Completed — added to your Ladder
+      <span
+        role="status"
+        className="inline-flex min-h-[48px] items-center gap-2 rounded-full border-2 border-ea-cyan px-7 text-base font-bold text-ea-cyan"
+      >
+        ✓ Completed. Added to your progress
       </span>
     )
   }
@@ -41,7 +44,7 @@ export function MarkComplete({
     return (
       <a
         href="/login"
-        className="inline-flex items-center gap-2 rounded-xl bg-[#1B2A4A] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1B2A4A]/90"
+        className="inline-flex min-h-[48px] items-center gap-2 rounded-full border-2 border-white px-7 text-base font-bold text-white transition-colors hover:bg-white hover:text-black"
       >
         Sign in to track your progress
       </a>
@@ -52,10 +55,10 @@ export function MarkComplete({
     <button
       onClick={mark}
       disabled={state === 'loading'}
-      className="inline-flex items-center gap-2 rounded-xl bg-[#C9A84C] px-6 py-2.5 text-sm font-bold text-[#1B2A4A] transition-colors hover:bg-[#d4b55a] disabled:opacity-60"
+      className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-ea-cyan px-7 text-base font-bold text-black transition-colors hover:bg-[#66F6FF] disabled:opacity-60"
     >
       {state === 'loading' ? 'Saving…' : 'Mark as complete'}
-      {state === 'error' && <span className="text-xs font-normal">— try again</span>}
+      {state === 'error' && <span className="text-sm font-semibold">— didn’t save, try again</span>}
     </button>
   )
 }

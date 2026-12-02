@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { isExploreEnabled } from '@/lib/flags'
 import { fetchContentBySlug } from '@/lib/content/queries'
 import { PILLAR_CONFIG, FORMAT_CONFIG } from '@/types/content'
 import { MarkComplete } from '@/components/MarkComplete'
@@ -13,6 +14,8 @@ interface PageProps {
 type Step = { title: string }
 
 export default async function ContentDetailPage({ params }: PageProps) {
+  // Parked 2026-12-02 (Ernest): hidden until EXPLORE_ENABLED=true. Code kept.
+  if (!isExploreEnabled()) notFound()
   const item = await fetchContentBySlug(params.slug)
   if (!item || !item.is_published) notFound()
 

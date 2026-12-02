@@ -50,7 +50,7 @@ export default function PoweredByBadge({
 }
 
 /** Original ET AI orbit mark: a small planet with a ring. Drawn from scratch — not derived from any third-party logo. */
-function OrbitMark({ className = '' }: { className?: string }) {
+export function OrbitMark({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
       <circle cx="12" cy="12" r="5" fill="currentColor" opacity="0.9" />

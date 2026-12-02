@@ -9,7 +9,8 @@ import type { GuideCategory, GuideDifficulty, PublicGuideCategory } from '@/type
  * Client-side guide library browser: instant search, category chips with live
  * counts, and (in "All" view) guides organized into category sections instead
  * of one undifferentiated wall of cards. 132 lightweight rows — trivial to
- * filter in memory.
+ * filter in memory. 2026-12-02: each section previews 6 cards with a "See all"
+ * button, so a first visit is not a wall of 130 cards.
  */
 
 export type LightGuide = {
@@ -23,32 +24,46 @@ export type LightGuide = {
   chapterCount: number
 }
 
+// Cards per section before "See all": 6 on tablet/desktop, 3 on phones.
+const SECTION_PREVIEW = 6
+const SECTION_PREVIEW_PHONE = 3
+
 function GuideCard({ guide }: { guide: LightGuide }) {
   const diff = DIFFICULTY_CONFIG[guide.difficulty]
   return (
-    <Link
-      href={`/guides/${guide.slug}`}
-      className="hover-pop3d group flex flex-col rounded-2xl border border-[#1B2A4A]/8 bg-white p-6 shadow-sm hover:border-[#00B3ED]/40 hover:shadow-lg hover:shadow-[#00B3ED]/5"
-    >
-      <div className="mb-3 flex items-start justify-between">
-        <span className="text-4xl transition-transform duration-200 group-hover:scale-110">{guide.emoji}</span>
-        <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${diff.bg} ${diff.color}`}>
-          {diff.label}
-        </span>
-      </div>
-      <h3 className="text-lg font-bold text-[#1B2A4A] transition-colors group-hover:text-[#0A72D2]">
-        {guide.title}
-      </h3>
-      <p className="mt-1 flex-1 text-sm text-[#1B2A4A]/50 line-clamp-2">{guide.tagline}</p>
-      <div className="mt-4 flex items-center justify-between">
-        <span className="text-xs text-[#1B2A4A]/30">
-          {guide.chapterCount} {guide.chapterCount === 1 ? 'chapter' : 'chapters'}
-        </span>
-        <span className="text-xs font-semibold text-[#C9A84C] opacity-0 transition-opacity group-hover:opacity-100">
-          Start learning &rarr;
-        </span>
-      </div>
+    <Link href={`/guides/${guide.slug}`} className="ea-card group flex h-full flex-col p-8">
+      <span className="text-4xl" aria-hidden="true">
+        {guide.emoji}
+      </span>
+      <h3 className="ea-heading mt-6 text-[1.375rem] text-white">{guide.title}</h3>
+      <p className="mt-3 flex-1 text-base leading-relaxed text-ea-body line-clamp-3">{guide.tagline}</p>
+      <p className="mt-6 text-sm text-ea-muted">
+        {diff.label}, {guide.chapterCount} {guide.chapterCount === 1 ? 'chapter' : 'chapters'}
+      </p>
     </Link>
+  )
+}
+
+function Chip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean
+  onClick: () => void
+  children: React.ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 text-base font-bold transition-colors ${
+        active ? 'bg-ea-cyan text-black' : 'border border-white/20 text-white hover:border-white/60'
+      }`}
+    >
+      {children}
+    </button>
   )
 }
 
@@ -93,101 +108,120 @@ export default function GuidesBrowser({
   return (
     <div>
       {/* Search */}
-      <div className="mx-auto mb-6 max-w-xl">
-        <div className="relative">
-          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#1B2A4A]/30">🔍</span>
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search ${guides.length} lessons — "prompts", "sleep", "money"…`}
-            className="w-full rounded-2xl border border-[#1B2A4A]/10 bg-white py-3.5 pl-11 pr-4 text-sm text-[#1B2A4A] shadow-sm outline-none transition-all placeholder:text-[#1B2A4A]/30 focus:border-[#00B3ED]/60 focus:shadow-[0_0_0_4px_rgba(0,179,237,0.1)]"
-          />
-        </div>
+      <div className="relative max-w-2xl">
+        <label htmlFor="guide-search" className="sr-only">
+          Search lessons
+        </label>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="pointer-events-none absolute left-6 top-1/2 h-6 w-6 -translate-y-1/2 text-white/50"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
+        </svg>
+        <input
+          id="guide-search"
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search lessons"
+          className="h-16 w-full rounded-full border border-white/20 bg-ea-card pl-16 pr-6 text-lg text-white outline-none transition-[border-color,box-shadow] placeholder:text-white/45 focus:border-ea-cyan focus:shadow-glow-sm focus-visible:outline-none"
+        />
       </div>
 
-      {/* Category chips with live counts */}
-      <div className="mb-10 flex flex-wrap items-center justify-center gap-2">
-        <button
-          onClick={() => setCategory('all')}
-          className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-            category === 'all'
-              ? 'bg-[#1B2A4A] text-white shadow-md'
-              : 'border border-[#1B2A4A]/10 bg-white text-[#1B2A4A]/60 hover:bg-[#1B2A4A]/5'
-          }`}
-        >
-          All <span className="opacity-60">· {guides.length}</span>
-        </button>
-        {activeCategories.map((key) => {
-          const cfg = CATEGORY_CONFIG[key]
-          return (
-            <button
-              key={key}
-              onClick={() => setCategory(category === key ? 'all' : key)}
-              className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                category === key
-                  ? 'bg-[#1B2A4A] text-white shadow-md'
-                  : 'border border-[#1B2A4A]/10 bg-white text-[#1B2A4A]/60 hover:bg-[#1B2A4A]/5'
-              }`}
-            >
-              {cfg.emoji} {cfg.label} <span className="opacity-60">· {counts.get(key)}</span>
-            </button>
-          )
-        })}
+      {/* Topic chips with live counts */}
+      <div role="group" aria-label="Filter by topic" className="mt-8 flex flex-wrap gap-3">
+        <Chip active={category === 'all'} onClick={() => setCategory('all')}>
+          All topics
+        </Chip>
+        {activeCategories.map((key) => (
+          <Chip key={key} active={category === key} onClick={() => setCategory(category === key ? 'all' : key)}>
+            {CATEGORY_CONFIG[key].label}
+            <span className={category === key ? 'text-black/60' : 'text-ea-muted'}>{counts.get(key)}</span>
+          </Chip>
+        ))}
       </div>
 
       {/* Results */}
-      {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#1B2A4A]/10 bg-white/50 p-12 text-center">
-          <span className="text-4xl">🔍</span>
-          <h3 className="mt-3 text-lg font-bold text-[#1B2A4A]">Nothing matches yet</h3>
-          <p className="mt-1 text-sm text-[#1B2A4A]/40">
-            Try a different word, or clear the search to browse every lesson.
-          </p>
-        </div>
-      ) : grouped ? (
-        <div className="space-y-14">
-          {activeCategories.map((key) => {
-            const cfg = CATEGORY_CONFIG[key]
-            const items = filtered.filter((g) => g.category === key)
-            if (items.length === 0) return null
-            return (
-              <section key={key}>
-                <div className="mb-5 flex items-baseline gap-3 border-b border-[#1B2A4A]/8 pb-3">
-                  <span className="text-2xl">{cfg.emoji}</span>
-                  <h2 className="text-2xl font-black text-[#1B2A4A]">{cfg.label}</h2>
-                  <span className="rounded-full bg-[#00B3ED]/10 px-2.5 py-0.5 text-xs font-bold text-[#0A72D2]">
-                    {items.length} {items.length === 1 ? 'lesson' : 'lessons'}
-                  </span>
-                  <button
-                    onClick={() => setCategory(key)}
-                    className="ml-auto text-xs font-semibold text-[#C9A84C] hover:underline"
-                  >
-                    Focus &rarr;
-                  </button>
-                </div>
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {items.map((g) => (
-                    <GuideCard key={g.id} guide={g} />
-                  ))}
-                </div>
-              </section>
-            )
-          })}
-        </div>
-      ) : (
-        <>
-          <p className="mb-5 text-center text-sm text-[#1B2A4A]/40">
-            {filtered.length} {filtered.length === 1 ? 'lesson' : 'lessons'}
-            {q ? ` matching "${query.trim()}"` : ''}
-            {category !== 'all' ? ` in ${CATEGORY_CONFIG[category].emoji} ${CATEGORY_CONFIG[category].label}` : ''}
-          </p>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((g) => (
-              <GuideCard key={g.id} guide={g} />
-            ))}
+      <div className="mt-16">
+        {filtered.length === 0 ? (
+          <div className="ea-card p-12">
+            <h2 className="ea-heading text-2xl text-white">
+              {guides.length === 0 ? 'The library didn’t load' : 'Nothing matches that yet'}
+            </h2>
+            <p className="mt-3 text-lg text-ea-body">
+              {guides.length === 0
+                ? 'Refresh the page to try again.'
+                : 'Try a different word, or clear the search to see every lesson.'}
+            </p>
+            {q && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                className="mt-8 inline-flex min-h-[48px] items-center rounded-full border-2 border-white px-6 text-base font-bold text-white hover:bg-white hover:text-black"
+              >
+                Clear search
+              </button>
+            )}
           </div>
-        </>
-      )}
+        ) : grouped ? (
+          <div className="space-y-24">
+            {activeCategories.map((key) => {
+              const cfg = CATEGORY_CONFIG[key]
+              const items = filtered.filter((g) => g.category === key)
+              if (items.length === 0) return null
+              return (
+                <section key={key} aria-labelledby={`cat-${key}`}>
+                  <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                    <h2 id={`cat-${key}`} className="ea-heading text-3xl text-white sm:text-4xl">
+                      {cfg.label}
+                    </h2>
+                    {items.length > SECTION_PREVIEW_PHONE && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCategory(key)
+                          window.scrollTo({ top: 0, behavior: 'smooth' })
+                        }}
+                        className={`${
+                          items.length > SECTION_PREVIEW ? 'inline-flex' : 'inline-flex sm:hidden'
+                        } min-h-[48px] items-center rounded-full border-2 border-white px-6 text-base font-bold text-white transition-colors hover:bg-white hover:text-black`}
+                      >
+                        See all {items.length}
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+                    {items.slice(0, SECTION_PREVIEW).map((g, i) => (
+                      <div key={g.id} className={i >= SECTION_PREVIEW_PHONE ? 'max-sm:hidden' : undefined}>
+                        <GuideCard guide={g} />
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )
+            })}
+          </div>
+        ) : (
+          <>
+            <p className="mb-8 text-lg text-ea-body" aria-live="polite">
+              {filtered.length} {filtered.length === 1 ? 'lesson' : 'lessons'}
+              {q ? ` matching “${query.trim()}”` : ''}
+              {category !== 'all' ? ` in ${CATEGORY_CONFIG[category].label}` : ''}
+            </p>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+              {filtered.map((g) => (
+                <GuideCard key={g.id} guide={g} />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
     </div>
   )
 }

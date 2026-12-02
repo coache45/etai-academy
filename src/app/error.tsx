@@ -1,8 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { AlertTriangle } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 
 export default function Error({
   error,
@@ -16,19 +15,19 @@ export default function Error({
   }, [error])
 
   return (
-    <div className="min-h-screen bg-[#FBF8F1] dark:bg-gray-950 flex items-center justify-center p-4">
-      <div className="text-center max-w-md">
-        <AlertTriangle className="w-12 h-12 text-amber-500 mx-auto mb-4" />
-        <h2 className="text-2xl font-bold text-[#1B2A4A] dark:text-white mb-2">
-          Something went sideways.
-        </h2>
-        <p className="text-gray-500 dark:text-gray-400 mb-6 text-sm">
-          We had a hiccup. Your data is safe — just try again.
-        </p>
-        <Button variant="gold" onClick={reset}>
-          Try Again
+    <main className="mx-auto max-w-6xl px-5 pb-8 pt-20 sm:px-8 sm:pt-28">
+      <h1 className="ea-display max-w-3xl text-5xl text-white sm:text-6xl">This page didn&apos;t load.</h1>
+      <p className="mt-6 max-w-xl text-xl text-ea-body">
+        Something on our side broke while loading it. Your progress is safe. Try again, or head back to the library.
+      </p>
+      <div className="mt-12 flex flex-col gap-4 sm:flex-row">
+        <Button size="lg" onClick={reset}>
+          Try again
         </Button>
+        <a href="/guides" className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+          Go to the library
+        </a>
       </div>
-    </div>
+    </main>
   )
 }
