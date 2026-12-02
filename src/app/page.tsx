@@ -4,7 +4,6 @@ import {
   BookOpen,
   Mic,
   GraduationCap,
-  Heart,
   Globe,
   Cpu,
   ArrowRight,
@@ -56,16 +55,6 @@ const platformSections = [
 ]
 
 const ecosystemApps = [
-  {
-    icon: <Heart className="w-5 h-5" />,
-    title: 'ONE Health',
-    description:
-      'AI coaching, sleep tracking, stress mastery, and the first couples health dashboard. Your body, your data, your coach.',
-    href: 'https://etai-one-health.vercel.app',
-    color: 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
-    external: true,
-    status: 'Live',
-  },
   {
     icon: <Globe className="w-5 h-5" />,
     title: 'Language Academy',
