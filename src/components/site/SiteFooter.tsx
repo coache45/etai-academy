@@ -27,7 +27,7 @@ export default function SiteFooter() {
       </div>
       <div className="mx-auto flex max-w-6xl flex-col-reverse items-start gap-4 border-t border-white/10 px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <p className="text-sm text-ea-muted">&copy; {new Date().getFullYear()} ET AI, LLC. Charlotte, North Carolina.</p>
-        <PoweredByBadge className="min-h-[48px] px-5 text-sm" />
+        <PoweredByBadge variant="dark" className="min-h-[48px] px-5 text-sm" />
       </div>
     </footer>
   )

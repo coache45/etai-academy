@@ -221,12 +221,13 @@ describe('Parked surfaces (PODCAST_ENABLED / EXPLORE_ENABLED unset)', () => {
 })
 
 describe('/ landing', () => {
-  it('has one primary action in the hero and the five calm sections', () => {
+  it('has one primary action in the hero and the calm sections', () => {
     delete process.env.TUTOR_ENABLED
     const html = render(<HomePage />)
     expect(html).toContain('AI, explained like you&#x27;re five.')
     expect(html).toMatch(/<a(?=[^>]*href="\/guides")(?=[^>]*bg-ea-cyan)[^>]*>Start reading<\/a>/)
-    expect(html).toMatch(/<a(?=[^>]*href="\/paths")(?=[^>]*border-white)[^>]*>Follow a path<\/a>/)
+    // v2 (2026-12-02): the secondary hero action scrolls to the audience cards.
+    expect(html).toMatch(/<a(?=[^>]*href="#who")(?=[^>]*border-white)[^>]*>Find your path<\/a>/)
     for (const t of ['AI Basics', 'Tools', 'Business', 'Relationships', 'Manufacturing', 'Health']) {
       expect(html).toContain(`>${t}</span>`)
     }

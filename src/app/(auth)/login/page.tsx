@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { loginErrorMessage } from '@/lib/auth/messages'
 import { AuthShell, GoogleButton, OrDivider } from '@/components/site/AuthShell'
+import InAppBrowserNotice from '@/components/site/InAppBrowserNotice'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -43,6 +44,7 @@ export default function LoginPage() {
 
   return (
     <AuthShell title="Welcome back." subtitle="Pick up where you left off.">
+      <InAppBrowserNotice />
       <GoogleButton onClick={handleGoogleLogin} />
 
       <OrDivider label="or use email" />

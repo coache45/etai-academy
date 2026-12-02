@@ -104,9 +104,18 @@ export function reachableSteps(path: LearningPath, exploreEnabled: boolean = isE
   return path.steps.filter((s) => stepHref(s, exploreEnabled) !== null)
 }
 
-/** Paths with at least one step a visitor can open (others are hidden, not shown empty). */
+/**
+ * A path is listed only when at least this many of its lessons open today
+ * (2026-12-02: while Explore is parked, Prompt Master would be 4 of 5 "Coming soon").
+ * Paths shorter than this need every step to open.
+ */
+export const MIN_OPENABLE_STEPS = 4
+
+/** Paths a visitor can mostly walk right now (others are hidden, not shown half-empty). */
 export function visiblePaths(exploreEnabled: boolean = isExploreEnabled()): LearningPath[] {
-  return LEARNING_PATHS.filter((p) => reachableSteps(p, exploreEnabled).length > 0)
+  return LEARNING_PATHS.filter(
+    (p) => reachableSteps(p, exploreEnabled).length >= Math.min(MIN_OPENABLE_STEPS, p.steps.length),
+  )
 }
 
 /** The next path step after a guide, if that guide sits on a curated path. */

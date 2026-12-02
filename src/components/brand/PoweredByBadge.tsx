@@ -20,14 +20,34 @@ type PoweredByBadgeProps = {
   /** Future: Aethelgard trust-certificate URL (product_id "et-ai-academy"). Overrides href when set. */
   verifyHref?: string
   className?: string
+  /**
+   * `navy` (default): the brand pill for light or mixed pages.
+   * `dark`: black pill, cyan hairline and mark, for the black Academy pages (2026-12-02).
+   */
+  variant?: 'navy' | 'dark'
 }
+
+const VARIANTS = {
+  navy: {
+    pill: 'border-[#C9A84C]/30 bg-[#1B2A4A] text-white/85 shadow-sm hover:border-[#C9A84C]/70 hover:text-white',
+    mark: 'text-[#C9A84C]',
+  },
+  dark: {
+    pill:
+      'border-ea-cyan/40 bg-black text-white/85 shadow-[0_0_21px_rgba(0,240,255,0.12)] ' +
+      'hover:border-ea-cyan hover:text-white hover:shadow-[0_0_34px_rgba(0,240,255,0.28)]',
+    mark: 'text-ea-cyan',
+  },
+} as const
 
 export default function PoweredByBadge({
   href = 'https://etaiworld.ai',
   verifyHref,
   className = '',
+  variant = 'navy',
 }: PoweredByBadgeProps) {
   const target = verifyHref ?? href
+  const v = VARIANTS[variant]
   return (
     <Link
       href={target}
@@ -35,13 +55,15 @@ export default function PoweredByBadge({
       rel="noopener noreferrer"
       aria-label="Powered by Extraterrestrial AI — ET AI"
       className={
-        'group inline-flex items-center gap-2 rounded-full border border-[#C9A84C]/30 ' +
-        'bg-[#1B2A4A] px-3 py-1.5 text-xs font-medium tracking-wide text-white/85 ' +
-        'shadow-sm transition-colors hover:border-[#C9A84C]/70 hover:text-white ' +
+        'group inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium ' +
+        'tracking-wide transition-[color,border-color,box-shadow] ' +
+        v.pill +
+        ' ' +
         className
       }
+      data-variant={variant}
     >
-      <OrbitMark className="h-3.5 w-3.5 shrink-0 text-[#C9A84C]" />
+      <OrbitMark className={`h-3.5 w-3.5 shrink-0 ${v.mark}`} />
       <span>
         Powered by <span className="font-semibold">Extraterrestrial AI</span>
       </span>

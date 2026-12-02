@@ -16,6 +16,32 @@ const config: Config = {
       },
     },
     extend: {
+      // Ernest's "algorithm" (2026-12-02): Fibonacci spacing and a golden-ratio type scale.
+      // Spacing steps are consecutive Fibonacci numbers in px: p-fib-21, gap-fib-34, mt-fib-55 ...
+      spacing: {
+        'fib-8': '8px',
+        'fib-13': '13px',
+        'fib-21': '21px',
+        'fib-34': '34px',
+        'fib-55': '55px',
+        'fib-89': '89px',
+        'fib-144': '144px',
+      },
+      // Type steps multiply by phi (1.618) from a 16px base: 16 -> 26 -> 42 -> 68 -> 110.
+      // Line heights shrink as size grows so big headlines stay tight.
+      fontSize: {
+        'phi-0': ['16px', { lineHeight: '1.618' }],
+        // Half step (16 x sqrt(phi) ~ 20px) for lead paragraphs, so body copy reads well on phones.
+        'phi-half': ['20px', { lineHeight: '1.5' }],
+        'phi-1': ['26px', { lineHeight: '1.236' }],
+        'phi-2': ['42px', { lineHeight: '1.05' }],
+        'phi-3': ['68px', { lineHeight: '1' }],
+        'phi-4': ['110px', { lineHeight: '0.95' }],
+      },
+      gridTemplateColumns: {
+        // Golden split: 61.8% text, 38.2% visual.
+        golden: 'minmax(0,1.618fr) minmax(0,1fr)',
+      },
       fontFamily: {
         // The etaiworld.ai look (2026-12-02): one heavy grotesque, no web-font download.
         sans: ['"Helvetica Neue"', 'Helvetica', 'Arial', 'sans-serif'],

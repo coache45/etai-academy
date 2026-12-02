@@ -15,6 +15,7 @@ import {
   CONFIRM_EMAIL_MESSAGE,
 } from '@/lib/auth/messages'
 import { AuthShell, GoogleButton, OrDivider } from '@/components/site/AuthShell'
+import InAppBrowserNotice from '@/components/site/InAppBrowserNotice'
 
 export default function SignupPage() {
   const router = useRouter()
@@ -67,6 +68,7 @@ export default function SignupPage() {
 
   return (
     <AuthShell title="Join the Academy." subtitle="Free. Save your progress and pick up where you left off.">
+      <InAppBrowserNotice />
       <GoogleButton onClick={handleGoogleSignup} />
 
       <OrDivider label="or sign up with email" />
