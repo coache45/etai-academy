@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import TutorChat from '@/components/tutor/TutorChat'
 import { getEntitlements } from '@/lib/entitlements'
+import { isTutorEnabled } from '@/lib/tutor/flag'
 
 // Per-user page — always render at request time with the signed-in user's session.
 export const dynamic = 'force-dynamic'
@@ -13,13 +14,14 @@ export const metadata = {
 }
 
 export default async function TutorPage() {
+  // Kill-switch first: no auth round-trip, no chat UI while Ada is off.
+  if (!isTutorEnabled()) return <TutorPaused />
+
   const supabase = createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) redirect('/login')
-
-  const tutorEnabled = process.env.TUTOR_ENABLED === 'true'
 
   const { data: streakRow } = await supabase
     .from('user_streaks')
@@ -81,7 +83,7 @@ export default async function TutorPage() {
 
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 py-6">
         <div className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-[#1B2A4A]/8 shadow-sm" style={{ minHeight: '70vh' }}>
-          <TutorChat tutorEnabled={tutorEnabled} voiceEnabled={voiceEnabled} />
+          <TutorChat tutorEnabled voiceEnabled={voiceEnabled} />
         </div>
         <p className="mt-3 text-center text-[11px] text-[#1B2A4A]/35">
           Ada teaches — she doesn&apos;t give personal medical or financial advice. Conversations are saved to your
@@ -92,6 +94,24 @@ export default async function TutorPage() {
           .
         </p>
       </main>
+    </div>
+  )
+}
+
+/** Shown at /tutor while TUTOR_ENABLED is off. Friendly, with a way forward. */
+function TutorPaused() {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#FBF8F1] px-4 text-center">
+      <span className="text-4xl" aria-hidden="true">
+        📖
+      </span>
+      <p className="mt-4 text-lg font-bold text-[#1B2A4A]">Ada is taking a break. Try the ELI5 Guides.</p>
+      <Link
+        href="/guides"
+        className="mt-5 inline-block rounded-xl bg-[#C9A84C] px-6 py-3 text-sm font-bold text-[#1B2A4A] transition-colors hover:bg-[#d4b55a]"
+      >
+        Browse ELI5 Guides
+      </Link>
     </div>
   )
 }

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
+import { isTutorEnabled } from '@/lib/tutor/flag'
 
 // Public share page for an Ada answer (shares table is public-read by link).
 export const dynamic = 'force-dynamic'
@@ -77,12 +78,14 @@ export default async function SharePage({ params }: { params: { id: string } }) 
             Ada explains AI, tech, and more — at ELI-5, ELI-15, or expert level. Free.
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/signup"
-              className="rounded-xl bg-[#C9A84C] px-6 py-3 text-sm font-bold text-[#1B2A4A] transition-colors hover:bg-[#d4b55a]"
-            >
-              Ask Ada free
-            </Link>
+            {isTutorEnabled() && (
+              <Link
+                href="/signup"
+                className="rounded-xl bg-[#C9A84C] px-6 py-3 text-sm font-bold text-[#1B2A4A] transition-colors hover:bg-[#d4b55a]"
+              >
+                Ask Ada free
+              </Link>
+            )}
             <Link
               href="/guides"
               className="rounded-xl border border-[#1B2A4A]/15 px-6 py-3 text-sm font-semibold text-[#1B2A4A] transition-colors hover:bg-[#1B2A4A]/5"

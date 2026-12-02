@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { fetchPublishedContent } from '@/lib/content/queries'
 import ContentCard from '@/components/explore/ContentCard'
+import { isTutorEnabled } from '@/lib/tutor/flag'
 import { PILLAR_CONFIG, PILLARS } from '@/types/content'
 import type { ContentItem, Pillar } from '@/types/content'
 
@@ -9,6 +10,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function ExplorePage() {
   const items = await fetchPublishedContent()
+  const tutorEnabled = isTutorEnabled()
 
   const byPillar = Object.fromEntries(PILLARS.map((p) => [p, [] as ContentItem[]])) as Record<Pillar, ContentItem[]>
   for (const item of items) {
@@ -35,12 +37,14 @@ export default async function ExplorePage() {
               >
                 🧭 Paths
               </Link>
-              <Link
-                href="/tutor"
-                className="rounded-lg border border-[#C9A84C]/50 bg-[#C9A84C]/10 px-4 py-2 text-xs font-bold text-[#1B2A4A] transition-colors hover:bg-[#C9A84C]/20"
-              >
-                🤖 Ask Ada
-              </Link>
+              {tutorEnabled && (
+                <Link
+                  href="/tutor"
+                  className="rounded-lg border border-[#C9A84C]/50 bg-[#C9A84C]/10 px-4 py-2 text-xs font-bold text-[#1B2A4A] transition-colors hover:bg-[#C9A84C]/20"
+                >
+                  🤖 Ask Ada
+                </Link>
+              )}
               <Link
                 href="/me"
                 className="rounded-lg border border-[#1B2A4A]/15 px-4 py-2 text-xs font-semibold text-[#1B2A4A] transition-colors hover:bg-[#1B2A4A]/5"

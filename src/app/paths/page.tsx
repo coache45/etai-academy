@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { getEntitlements } from '@/lib/entitlements'
 import { LEARNING_PATHS, stepHref } from '@/lib/paths'
+import { isTutorEnabled } from '@/lib/tutor/flag'
 
 // Public page; progress overlay + Pro gate appear for signed-in users.
 export const dynamic = 'force-dynamic'
@@ -12,6 +13,7 @@ export const metadata = {
 }
 
 export default async function PathsPage() {
+  const tutorEnabled = isTutorEnabled()
   const supabase = createClient()
   const {
     data: { user },
@@ -53,12 +55,14 @@ export default async function PathsPage() {
               </span>
             </Link>
             <div className="flex items-center gap-2">
-              <Link
-                href="/tutor"
-                className="rounded-lg border border-[#00B3ED]/40 bg-[#00B3ED]/10 px-4 py-2 text-xs font-bold text-[#0A72D2] transition-colors hover:bg-[#00B3ED]/20"
-              >
-                🤖 Ask Ada
-              </Link>
+              {tutorEnabled && (
+                <Link
+                  href="/tutor"
+                  className="rounded-lg border border-[#00B3ED]/40 bg-[#00B3ED]/10 px-4 py-2 text-xs font-bold text-[#0A72D2] transition-colors hover:bg-[#00B3ED]/20"
+                >
+                  🤖 Ask Ada
+                </Link>
+              )}
               <Link
                 href="/explore"
                 className="rounded-lg bg-[#1B2A4A] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1B2A4A]/90"
@@ -165,26 +169,28 @@ export default async function PathsPage() {
           })}
         </div>
 
-        {/* Personalized path — Pro perk */}
-        <div className="mt-10 rounded-2xl border border-[#C9A84C]/30 bg-[#C9A84C]/5 p-6 text-center">
-          <p className="text-lg font-black text-[#1B2A4A]">Want a path built just for you?</p>
-          <p className="mt-1 text-sm text-[#1B2A4A]/50">
-            Ada can look at what you&apos;ve finished and what you&apos;re curious about, then chart
-            your next five lessons.
-          </p>
-          {personalized ? (
-            <Link
-              href="/tutor"
-              className="mt-4 inline-block rounded-xl bg-[#C9A84C] px-6 py-3 text-sm font-bold text-[#1B2A4A] transition-colors hover:bg-[#d4b55a]"
-            >
-              🤖 Ask Ada to build my path
-            </Link>
-          ) : (
-            <span className="mt-4 inline-block rounded-full border border-[#C9A84C]/40 bg-white px-5 py-2.5 text-sm font-bold text-[#C9A84C]">
-              ✨ A Pro perk — unlocking with the Pro launch
-            </span>
-          )}
-        </div>
+        {/* Personalized path — Pro perk (built by Ada, so hidden while the tutor is off) */}
+        {tutorEnabled && (
+          <div className="mt-10 rounded-2xl border border-[#C9A84C]/30 bg-[#C9A84C]/5 p-6 text-center">
+            <p className="text-lg font-black text-[#1B2A4A]">Want a path built just for you?</p>
+            <p className="mt-1 text-sm text-[#1B2A4A]/50">
+              Ada can look at what you&apos;ve finished and what you&apos;re curious about, then chart
+              your next five lessons.
+            </p>
+            {personalized ? (
+              <Link
+                href="/tutor"
+                className="mt-4 inline-block rounded-xl bg-[#C9A84C] px-6 py-3 text-sm font-bold text-[#1B2A4A] transition-colors hover:bg-[#d4b55a]"
+              >
+                🤖 Ask Ada to build my path
+              </Link>
+            ) : (
+              <span className="mt-4 inline-block rounded-full border border-[#C9A84C]/40 bg-white px-5 py-2.5 text-sm font-bold text-[#C9A84C]">
+                ✨ A Pro perk — unlocking with the Pro launch
+              </span>
+            )}
+          </div>
+        )}
       </main>
 
       <footer className="mt-10 border-t border-[#1B2A4A]/5 py-6 text-center">

@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { CATEGORY_CONFIG, DIFFICULTY_CONFIG } from '@/types/guides'
-import type { GuideCategory, GuideDifficulty } from '@/types/guides'
+import type { GuideCategory, GuideDifficulty, PublicGuideCategory } from '@/types/guides'
 
 /**
  * Client-side guide library browser: instant search, category chips with live
@@ -57,10 +57,10 @@ export default function GuidesBrowser({
   initialCategory,
 }: {
   guides: LightGuide[]
-  initialCategory?: GuideCategory
+  initialCategory?: PublicGuideCategory
 }) {
   const [query, setQuery] = useState('')
-  const [category, setCategory] = useState<GuideCategory | 'all'>(initialCategory ?? 'all')
+  const [category, setCategory] = useState<PublicGuideCategory | 'all'>(initialCategory ?? 'all')
 
   const counts = useMemo(() => {
     const c = new Map<GuideCategory, number>()
@@ -71,7 +71,7 @@ export default function GuidesBrowser({
   // Categories that actually have guides, biggest sections first.
   const activeCategories = useMemo(
     () =>
-      (Object.keys(CATEGORY_CONFIG) as GuideCategory[])
+      (Object.keys(CATEGORY_CONFIG) as PublicGuideCategory[])
         .filter((k) => (counts.get(k) ?? 0) > 0)
         .sort((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0)),
     [counts]

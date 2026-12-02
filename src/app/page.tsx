@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import AdaLandingDemo from '@/components/landing/AdaLandingDemo'
+import { isTutorEnabled } from '@/lib/tutor/flag'
 import Reveal from '@/components/fx/Reveal'
 import ImmersiveHero from '@/components/fx/ImmersiveHero'
 
@@ -88,6 +89,7 @@ const ecosystemApps = [
 ]
 
 export default function PlatformHub() {
+  const tutorEnabled = isTutorEnabled()
   return (
     <div className="min-h-screen bg-[#FBF8F1] dark:bg-gray-950">
       {/* Deep-space brand canvas: nav + hero (palette from the ET AI commercial) */}
@@ -114,9 +116,11 @@ export default function PlatformHub() {
             <Link href="/paths" className="rounded-lg px-3.5 py-2 text-sm font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white">
               Paths
             </Link>
-            <Link href="/tutor" className="rounded-lg px-3.5 py-2 text-sm font-semibold text-[#7FD6FF] transition-colors hover:bg-[#00B3ED]/15 hover:text-white">
-              🤖 Ask Ada
-            </Link>
+            {tutorEnabled && (
+              <Link href="/tutor" className="rounded-lg px-3.5 py-2 text-sm font-semibold text-[#7FD6FF] transition-colors hover:bg-[#00B3ED]/15 hover:text-white">
+                🤖 Ask Ada
+              </Link>
+            )}
             <Link href="/podcast" className="rounded-lg px-3.5 py-2 text-sm font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white">
               O-Spot
             </Link>
@@ -145,8 +149,9 @@ export default function PlatformHub() {
               <span className="text-ai-gradient glow-electric">everything.</span>
             </h1>
             <p className="mx-auto mb-8 max-w-xl text-xl leading-relaxed text-white/60 lg:mx-0">
-              ET AI Academy is where AI stops being scary and starts being useful. Free guides, a
-              personal AI tutor, and a community that speaks plain English — not tech jargon.
+              ET AI Academy is where AI stops being scary and starts being useful.{' '}
+              {tutorEnabled ? 'Free guides, a personal AI tutor,' : 'Free guides'} and a community that
+              speaks plain English — not tech jargon.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4 lg:justify-start">
               <Link href="/guides">
@@ -166,7 +171,7 @@ export default function PlatformHub() {
             {/* Holographic badges */}
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
               <span className="holo-badge"><span>🎓 130+ free ELI-5 lessons</span></span>
-              <span className="holo-badge"><span>🤖 Ada — your personal AI tutor</span></span>
+              {tutorEnabled && <span className="holo-badge"><span>🤖 Ada — your personal AI tutor</span></span>}
               <span className="holo-badge"><span>🌍 Plain English, always</span></span>
             </div>
           </div>
@@ -179,10 +184,12 @@ export default function PlatformHub() {
       </section>
       </div>
 
-      {/* Ada live demo */}
-      <Reveal>
-        <AdaLandingDemo />
-      </Reveal>
+      {/* Ada live demo — only while the tutor is switched on */}
+      {tutorEnabled && (
+        <Reveal>
+          <AdaLandingDemo />
+        </Reveal>
+      )}
 
       {/* Platform Content Sections */}
       <section className="px-6 py-16 bg-white/60 dark:bg-gray-900">
