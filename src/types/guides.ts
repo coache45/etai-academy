@@ -20,6 +20,14 @@ export type GuideCategory =
   | 'tools'
   | 'manufacturing'
 
+/**
+ * Categories that may never be shown to learners (confidential product names).
+ * They stay in the GuideCategory union so existing rows still type-check, but
+ * they are excluded from CATEGORY_CONFIG, so no picker, chip or label renders them.
+ */
+export type HiddenGuideCategory = 'guardian'
+export type PublicGuideCategory = Exclude<GuideCategory, HiddenGuideCategory>
+
 export interface GuideStep {
   title: string
   description: string
@@ -57,14 +65,13 @@ export const DIFFICULTY_CONFIG: Record<GuideDifficulty, { label: string; color: 
   advanced: { label: 'Advanced', color: 'text-red-700', bg: 'bg-red-50' },
 }
 
-export const CATEGORY_CONFIG: Record<GuideCategory, { label: string; emoji: string }> = {
+export const CATEGORY_CONFIG: Record<PublicGuideCategory, { label: string; emoji: string }> = {
   general: { label: 'General', emoji: '📚' },
   sleep: { label: 'Sleep', emoji: '🌙' },
   stress: { label: 'Stress', emoji: '🧘' },
   nutrition: { label: 'Nutrition', emoji: '🥗' },
   movement: { label: 'Movement', emoji: '🏃' },
   cognition: { label: 'Cognition', emoji: '🧠' },
-  guardian: { label: 'Guardian', emoji: '🛡️' },
   couples: { label: 'Couples', emoji: '💕' },
   ai_basics: { label: 'AI Basics', emoji: '🤖' },
   health: { label: 'Health', emoji: '❤️' },
@@ -72,6 +79,11 @@ export const CATEGORY_CONFIG: Record<GuideCategory, { label: string; emoji: stri
   relationships: { label: 'Relationships', emoji: '💞' },
   tools: { label: 'Tools', emoji: '🛠️' },
   manufacturing: { label: 'Manufacturing', emoji: '🏭' },
+}
+
+/** True when a category may be shown to learners (has a public label). */
+export function isPublicCategory(category: string): category is PublicGuideCategory {
+  return Object.prototype.hasOwnProperty.call(CATEGORY_CONFIG, category)
 }
 
 // Step card border colors cycle through these

@@ -5,7 +5,7 @@ import type { GuideCategory, GuideDifficulty, GuideChapter } from '@/types/guide
 
 const GenerateSchema = z.object({
   topic: z.string().min(3).max(200),
-  category: z.enum(['general', 'sleep', 'stress', 'nutrition', 'movement', 'cognition', 'guardian', 'couples', 'ai_basics', 'health', 'business', 'relationships', 'tools', 'manufacturing']).optional().default('general'),
+  category: z.enum(['general', 'sleep', 'stress', 'nutrition', 'movement', 'cognition', 'couples', 'ai_basics', 'health', 'business', 'relationships', 'tools', 'manufacturing']).optional().default('general'),
   difficulty: z.enum(['beginner', 'intermediate', 'advanced']).optional().default('beginner'),
   publish: z.boolean().optional().default(false),
 })

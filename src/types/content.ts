@@ -2,7 +2,7 @@
  * Academy Upgrade — content taxonomy (6 pillars + non-guide formats).
  * Guides stay in `eli5_guides` / `types/guides.ts`; this covers video/tutorial/station.
  */
-import type { GuideCategory } from '@/types/guides'
+import type { PublicGuideCategory } from '@/types/guides'
 
 export type Pillar =
   | 'learn_ai'
@@ -58,7 +58,7 @@ export const FORMAT_CONFIG: Record<ContentFormat, { label: string; emoji: string
  * Maps the existing 14 guide categories into the 6 pillars, so guides can
  * surface under a pillar with NO data migration.
  */
-export const CATEGORY_TO_PILLAR: Record<GuideCategory, Pillar> = {
+export const CATEGORY_TO_PILLAR: Record<PublicGuideCategory, Pillar> = {
   general:       'learn_ai',
   ai_basics:     'learn_ai',
   tools:         'tools_tutorials',
@@ -69,7 +69,6 @@ export const CATEGORY_TO_PILLAR: Record<GuideCategory, Pillar> = {
   movement:      'health_wellbeing',
   cognition:     'health_wellbeing',
   health:        'health_wellbeing',
-  guardian:      'lifestyle',
   couples:       'lifestyle',
   relationships: 'lifestyle',
   business:      'lifestyle',

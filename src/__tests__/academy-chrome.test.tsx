@@ -84,6 +84,16 @@ describe.each(routes)('%s chrome', (_route, renderRoute) => {
   })
 })
 
+describe.each(routes)('%s hidden entry points (TUTOR_ENABLED unset)', (_route, renderRoute) => {
+  it('shows no Ask Ada entry point and no confidential category', async () => {
+    delete process.env.TUTOR_ENABLED
+    const html = await renderRoute()
+    expect(html).not.toMatch(/Ask Ada/)
+    expect(html).not.toMatch(/href="\/tutor"/)
+    expect(html).not.toMatch(/guardian/i)
+  })
+})
+
 describe('/ Ecosystem card', () => {
   it('links ONE Health out to its own app, never to an in-app route', async () => {
     const html = render(<HomePage />)

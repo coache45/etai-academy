@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import { fetchPublishedGuides } from '@/lib/guides/queries'
 import GuidesBrowser, { type LightGuide } from '@/components/guides/GuidesBrowser'
-import { CATEGORY_CONFIG } from '@/types/guides'
-import type { GuideCategory } from '@/types/guides'
+import { isPublicCategory } from '@/types/guides'
+import { isTutorEnabled } from '@/lib/tutor/flag'
 
 interface PageProps {
   searchParams: { category?: string; tab?: string }
@@ -16,13 +16,16 @@ const CONTENT_TABS = [
 ]
 
 export default async function AcademyPage({ searchParams }: PageProps) {
+  const tutorEnabled = isTutorEnabled()
+  const tabs = CONTENT_TABS.filter((t) => t.key !== 'ada' || tutorEnabled)
   const initialCategory =
-    searchParams.category && searchParams.category in CATEGORY_CONFIG
-      ? (searchParams.category as GuideCategory)
+    searchParams.category && isPublicCategory(searchParams.category)
+      ? searchParams.category
       : undefined
 
   const guides = await fetchPublishedGuides()
-  const light: LightGuide[] = guides.map((g) => ({
+  // Guides in a hidden (confidential) category are never listed.
+  const light: LightGuide[] = guides.filter((g) => isPublicCategory(g.category)).map((g) => ({
     id: g.id,
     title: g.title,
     tagline: g.tagline,
@@ -52,12 +55,14 @@ export default async function AcademyPage({ searchParams }: PageProps) {
               </span>
             </Link>
             <div className="flex items-center gap-2">
-              <Link
-                href="/tutor"
-                className="rounded-lg border border-[#00B3ED]/40 bg-[#00B3ED]/10 px-4 py-2 text-xs font-bold text-[#0A72D2] transition-colors hover:bg-[#00B3ED]/20"
-              >
-                🤖 Ask Ada
-              </Link>
+              {tutorEnabled && (
+                <Link
+                  href="/tutor"
+                  className="rounded-lg border border-[#00B3ED]/40 bg-[#00B3ED]/10 px-4 py-2 text-xs font-bold text-[#0A72D2] transition-colors hover:bg-[#00B3ED]/20"
+                >
+                  🤖 Ask Ada
+                </Link>
+              )}
               <Link
                 href="/explore"
                 className="rounded-lg bg-[#1B2A4A] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1B2A4A]/90"
@@ -84,7 +89,7 @@ export default async function AcademyPage({ searchParams }: PageProps) {
 
         {/* Surface tabs */}
         <div className="mb-10 flex flex-wrap items-center justify-center gap-3">
-          {CONTENT_TABS.map((tab) => (
+          {tabs.map((tab) => (
             <Link
               key={tab.key}
               href={tab.href}
@@ -105,7 +110,9 @@ export default async function AcademyPage({ searchParams }: PageProps) {
 
         {/* Bottom CTA */}
         <div className="mt-16 text-center">
-          <p className="text-sm text-[#1B2A4A]/30">Want Ada to walk you through any of these?</p>
+          <p className="text-sm text-[#1B2A4A]/30">
+            {tutorEnabled ? 'Want Ada to walk you through any of these?' : 'Want to save your progress?'}
+          </p>
           <Link
             href="/signup"
             className="mt-2 inline-block rounded-xl bg-[#C9A84C] px-6 py-3 text-sm font-bold text-[#1B2A4A] transition-colors hover:bg-[#d4b55a]"

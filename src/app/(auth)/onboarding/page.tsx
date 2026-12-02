@@ -9,18 +9,18 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { CATEGORY_CONFIG } from '@/types/guides'
-import type { GuideCategory } from '@/types/guides'
+import type { PublicGuideCategory } from '@/types/guides'
 
-const CATEGORIES = Object.entries(CATEGORY_CONFIG) as [GuideCategory, { label: string; emoji: string }][]
+const CATEGORIES = Object.entries(CATEGORY_CONFIG) as [PublicGuideCategory, { label: string; emoji: string }][]
 
 export default function OnboardingPage() {
   const router = useRouter()
   const [step, setStep] = useState(1)
   const [displayName, setDisplayName] = useState('')
-  const [interests, setInterests] = useState<GuideCategory[]>([])
+  const [interests, setInterests] = useState<PublicGuideCategory[]>([])
   const [saving, setSaving] = useState(false)
 
-  function toggleInterest(id: GuideCategory) {
+  function toggleInterest(id: PublicGuideCategory) {
     setInterests((prev) =>
       prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]
     )
