@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
+import { loginErrorMessage } from '@/lib/auth/messages'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -26,8 +27,7 @@ export default function LoginPage() {
       if (error) throw error
       router.push('/guides')
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Login failed'
-      toast.error(message)
+      toast.error(loginErrorMessage(error))
     } finally {
       setLoading(false)
     }

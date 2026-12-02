@@ -9,6 +9,12 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
+import {
+  signupOutcome,
+  authErrorMessage,
+  EXISTING_ACCOUNT_MESSAGE,
+  CONFIRM_EMAIL_MESSAGE,
+} from '@/lib/auth/messages'
 
 export default function SignupPage() {
   const router = useRouter()
@@ -16,6 +22,7 @@ export default function SignupPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
+  const [notice, setNotice] = useState<'existing' | 'confirm-email' | null>(null)
 
   async function handleSignup(e: React.FormEvent) {
     e.preventDefault()
@@ -24,10 +31,11 @@ export default function SignupPage() {
       return
     }
     setLoading(true)
+    setNotice(null)
     const supabase = createClient()
 
     try {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -36,10 +44,14 @@ export default function SignupPage() {
         },
       })
       if (error) throw error
+      const outcome = signupOutcome(data, error)
+      if (outcome === 'existing' || outcome === 'confirm-email') {
+        setNotice(outcome)
+        return
+      }
       router.push('/onboarding')
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Signup failed'
-      toast.error(message)
+      toast.error(authErrorMessage(error, 'Signup failed'))
     } finally {
       setLoading(false)
     }
@@ -94,6 +106,24 @@ export default function SignupPage() {
               or create account
             </div>
           </div>
+
+          {notice && (
+            <div
+              role="status"
+              className="mb-4 rounded-xl border border-[#C9A84C] bg-[#FBF8F1] dark:bg-gray-900 p-3 text-sm text-[#1B2A4A] dark:text-white"
+            >
+              {notice === 'existing' ? (
+                <>
+                  {EXISTING_ACCOUNT_MESSAGE}{' '}
+                  <Link href="/login" className="underline decoration-[#C9A84C] decoration-2 underline-offset-4 font-semibold">
+                    Go to sign in
+                  </Link>
+                </>
+              ) : (
+                CONFIRM_EMAIL_MESSAGE
+              )}
+            </div>
+          )}
 
           <form onSubmit={handleSignup} className="space-y-4">
             <div>
