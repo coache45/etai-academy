@@ -176,3 +176,18 @@ describe('PoweredByBadge', () => {
     expect(h).toMatch(/Powered by <span[^>]*>Extraterrestrial AI<\/span>/)
   })
 })
+
+describe('AI Foundations mirrors the Basics of AI series', () => {
+  it('has five openable guide steps in BOAI episode order', async () => {
+    const { LEARNING_PATHS } = await import('@/lib/paths')
+    const p = LEARNING_PATHS.find((x) => x.id === 'ai-foundations')!
+    expect(p.steps.map((s) => s.type)).toEqual(['guide', 'guide', 'guide', 'guide', 'guide'])
+    expect(p.steps.map((s) => s.slug)).toEqual([
+      'how-ai-actually-thinks-spoiler-it-doesnt',
+      'ai-vs-machine-learning-vs-deep-learning-whats-the-difference',
+      'llms-explained-the-worlds-fanciest-autocomplete',
+      'what-are-ai-tokens-and-why-do-they-cost-money',
+      'what-is-a-prompt-and-why-does-wording-matter',
+    ])
+  })
+})

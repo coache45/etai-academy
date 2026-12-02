@@ -27,12 +27,14 @@ export const LEARNING_PATHS: LearningPath[] = [
     title: 'AI Foundations',
     emoji: '🚀',
     blurb: 'Zero to "oh, NOW I get it" — the five lessons everyone should start with.',
+    // Mirrors the "Basics of AI" TikTok series, episode for episode (Ernest, 2026-12-02):
+    // BOAI-01 doesn't think · 02 nesting dolls · 03 fanciest autocomplete · 04 paying the meter · 05 prompts.
     steps: [
       { type: 'guide', slug: 'how-ai-actually-thinks-spoiler-it-doesnt', title: "How AI Actually Thinks (Spoiler: It Doesn't)" },
+      { type: 'guide', slug: 'ai-vs-machine-learning-vs-deep-learning-whats-the-difference', title: 'AI vs Machine Learning vs Deep Learning' },
       { type: 'guide', slug: 'llms-explained-the-worlds-fanciest-autocomplete', title: "LLMs Explained: The World's Fanciest Autocomplete" },
+      { type: 'guide', slug: 'what-are-ai-tokens-and-why-do-they-cost-money', title: 'What Are AI Tokens and Why Do They Cost Money?' },
       { type: 'guide', slug: 'what-is-a-prompt-and-why-does-wording-matter', title: 'What Is a Prompt and Why Does Wording Matter?' },
-      { type: 'guide', slug: 'why-ai-hallucinates-and-how-to-catch-it', title: 'Why AI Hallucinates (And How to Catch It)' },
-      { type: 'content', slug: 'spot-ai-in-your-day', title: 'Spot the AI in Your Day' },
     ],
   },
   {
