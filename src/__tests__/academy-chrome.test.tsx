@@ -73,6 +73,12 @@ describe.each(routes)('%s chrome', (_route, renderRoute) => {
     expect(html).toContain('#C9A84C')
   })
 
+  it('does not link out to the ONE Health app from /', async () => {
+    const html = await renderRoute()
+    expect(html).not.toContain(ONE_HEALTH_APP)
+    expect(html).not.toMatch(/ONE Health/i)
+  })
+
   it('has no ONE Health chrome', async () => {
     const html = withoutOutboundOneHealthLink(await renderRoute())
     expect(html).not.toMatch(/ET AI ONE/i)
@@ -95,9 +101,10 @@ describe.each(routes)('%s hidden entry points (TUTOR_ENABLED unset)', (_route, r
 })
 
 describe('/ Ecosystem card', () => {
-  it('links ONE Health out to its own app, never to an in-app route', async () => {
+  // Ernest 2026-12-02: ONE Health card removed from the Academy home (separate login, separate app).
+  it('no longer lists ONE Health', async () => {
     const html = render(<HomePage />)
-    expect(html).toContain(`href="${ONE_HEALTH_APP}"`)
+    expect(html).not.toContain(ONE_HEALTH_APP)
   })
 })
 
