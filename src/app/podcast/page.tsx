@@ -7,6 +7,8 @@
  */
 
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { isPodcastEnabled } from "@/lib/flags";
 import { PODCAST_CONFIG } from "@/lib/podcast/config";
 import { getLatestEpisode } from "@/lib/podcast/rss";
 import { PodcastHero } from "@/components/podcast/PodcastHero";
@@ -38,6 +40,8 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 export default async function PodcastPage() {
+  // Parked 2026-12-02 (Ernest): hidden until PODCAST_ENABLED=true. Code kept.
+  if (!isPodcastEnabled()) notFound();
   const episode = await getLatestEpisode();
 
   return (

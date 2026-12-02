@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { isExploreEnabled } from '@/lib/flags'
 import { fetchPublishedContent } from '@/lib/content/queries'
 import ContentCard from '@/components/explore/ContentCard'
 import { isTutorEnabled } from '@/lib/tutor/flag'
@@ -9,6 +11,8 @@ import type { ContentItem, Pillar } from '@/types/content'
 export const dynamic = 'force-dynamic'
 
 export default async function ExplorePage() {
+  // Parked 2026-12-02 (Ernest): hidden until EXPLORE_ENABLED=true. Code kept.
+  if (!isExploreEnabled()) notFound()
   const items = await fetchPublishedContent()
   const tutorEnabled = isTutorEnabled()
 

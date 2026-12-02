@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getEntitlements } from '@/lib/entitlements'
 import CertShareButton from '@/components/me/CertShareButton'
+import { buttonVariants } from '@/components/ui/button'
 
 // Per-user page — always render at request time with the signed-in user's session.
 export const dynamic = 'force-dynamic'
@@ -73,174 +74,123 @@ export default async function MePage() {
   const portalUrl = process.env.NEXT_PUBLIC_STRIPE_PORTAL_URL
 
   return (
-    <div className="min-h-screen bg-[#FBF8F1]">
-      <header className="border-b border-[#1B2A4A]/5 bg-[#FBF8F1]">
-        <div className="mx-auto max-w-3xl px-4 py-4">
-          <div className="flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#C9A84C]">
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                  <path d="M8 2L14 6V14H2V6L8 2Z" fill="#1B2A4A" />
-                </svg>
-              </div>
-              <span className="text-sm font-bold text-[#1B2A4A]">ET AI Academy</span>
-            </Link>
-            <Link
-              href="/explore"
-              className="rounded-lg bg-[#1B2A4A] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1B2A4A]/90"
-            >
-              Explore
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-3xl px-4 py-10">
-        <p className="text-sm text-[#1B2A4A]/50">Welcome back,</p>
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-black text-[#1B2A4A]">{name}</h1>
-          {ents.tier === 'pro' && (
-            <span className="rounded-full bg-[#C9A84C]/15 px-3 py-1 text-xs font-bold text-[#C9A84C]">
-              ✨ Pro
-            </span>
-          )}
-          {ents.founder && (
-            <span className="rounded-full border border-[#C9A84C]/40 bg-[#1B2A4A] px-3 py-1 text-xs font-bold text-[#C9A84C]">
-              🏛 Founder
-            </span>
-          )}
-        </div>
-
-        {/* Learner Orientation */}
-        <div className="mt-6 rounded-2xl border border-[#C9A84C]/30 bg-[#C9A84C]/5 p-5">
-          <p className="text-xs font-bold uppercase tracking-wide text-[#C9A84C]">
-            New here? How the Academy works
-          </p>
-          <ol className="mt-2 grid gap-2 text-sm text-[#1B2A4A]/70 sm:grid-cols-3">
-            <li><span className="font-bold text-[#1B2A4A]">1. Explore</span> — pick a pillar that interests you.</li>
-            <li><span className="font-bold text-[#1B2A4A]">2. Learn</span> — read a guide or work a station.</li>
-            <li><span className="font-bold text-[#1B2A4A]">3. Climb</span> — mark it complete to rise on the Ladder and earn badges.</li>
-          </ol>
-          <Link href="/explore" className="mt-3 inline-block text-sm font-semibold text-[#C9A84C] hover:underline">
-            Start exploring &rarr;
-          </Link>
-        </div>
-
-        {/* Ladder card */}
-        <div className="mt-6 rounded-2xl border border-[#1B2A4A]/8 bg-white p-6 shadow-sm">
-          <div className="flex items-center gap-4">
-            <span className="text-5xl">{current.emoji}</span>
-            <div className="flex-1">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#C9A84C]">Your rung on the Ladder</p>
-              <p className="text-2xl font-black text-[#1B2A4A]">{current.name}</p>
-              <p className="text-sm text-[#1B2A4A]/50">
-                {completed.length} {completed.length === 1 ? 'lesson' : 'lessons'} completed
-              </p>
-              {(streakRow?.current_streak ?? 0) > 0 && (
-                <p className="mt-1 text-xs font-semibold text-[#C9A84C]">
-                  🔥 {streakRow!.current_streak}-day streak
-                  {streakRow!.best_streak > streakRow!.current_streak ? ` · best ${streakRow!.best_streak}` : ''}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-5">
-            <div className="mb-1 flex items-center justify-between text-xs text-[#1B2A4A]/50">
-              <span>{current.name}</span>
-              <span>{next ? next.name : 'Top of the Ladder'}</span>
-            </div>
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#1B2A4A]/10">
-              <div className="h-full rounded-full bg-[#C9A84C]" style={{ width: `${pct}%` }} />
-            </div>
-            {next && (
-              <p className="mt-2 text-xs text-[#1B2A4A]/40">
-                {Math.max(0, next.min - completed.length)} more to reach {next.emoji} {next.name}
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* Badges */}
-        <h2 className="mt-10 text-lg font-bold text-[#1B2A4A]">Badges</h2>
-        {badges.length === 0 ? (
-          <div className="mt-3 rounded-2xl border border-dashed border-[#1B2A4A]/10 bg-white/50 p-6 text-center text-sm text-[#1B2A4A]/40">
-            Complete your first lesson to earn a badge.
-          </div>
-        ) : (
-          <div className="mt-3 flex flex-wrap gap-3">
-            {badges.map((b) => (
-              <div
-                key={b.id}
-                className="flex items-center gap-2 rounded-full border border-[#C9A84C]/30 bg-[#C9A84C]/10 px-4 py-2"
-              >
-                <span className="text-xl">{b.emoji}</span>
-                <span className="text-sm font-bold text-[#1B2A4A]">{b.label}</span>
-                {ents.certificates && <CertShareButton credentialId={b.id} />}
-              </div>
-            ))}
-          </div>
+    <main className="mx-auto max-w-6xl px-5 pb-8 pt-16 sm:px-8 sm:pt-24">
+      <div className="max-w-4xl">
+      <p className="text-lg text-ea-body">Welcome back,</p>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <h1 className="ea-display text-5xl text-white sm:text-6xl">{name}</h1>
+        {ents.tier === 'pro' && (
+          <span className="rounded-full border border-ea-cyan/50 px-4 py-1.5 text-sm font-bold text-ea-cyan">Pro</span>
         )}
+        {ents.founder && (
+          <span className="rounded-full border border-ea-gold/60 px-4 py-1.5 text-sm font-bold text-ea-gold">Founder</span>
+        )}
+      </div>
 
-        {/* Completed list */}
-        <h2 className="mt-10 text-lg font-bold text-[#1B2A4A]">Completed</h2>
-        {completed.length === 0 ? (
-          <div className="mt-3 rounded-2xl border border-dashed border-[#1B2A4A]/10 bg-white/50 p-8 text-center">
-            <p className="text-sm text-[#1B2A4A]/40">
-              Nothing completed yet.{' '}
-              <Link href="/explore" className="font-semibold text-[#C9A84C] hover:underline">
-                Start exploring
-              </Link>{' '}
-              to climb the Ladder.
+      {/* Ladder card */}
+      <section className="mt-12 ea-card p-7 sm:p-10" aria-labelledby="ladder">
+        <div className="flex items-center gap-5">
+          <span className="text-5xl" aria-hidden="true">
+            {current.emoji}
+          </span>
+          <div className="flex-1">
+            <p id="ladder" className="text-base text-ea-body">
+              Your rung on the Ladder
+            </p>
+            <p className="ea-heading mt-1 text-3xl text-white">{current.name}</p>
+            <p className="mt-1 text-base text-ea-muted">
+              {completed.length} {completed.length === 1 ? 'lesson' : 'lessons'} completed
+              {(streakRow?.current_streak ?? 0) > 0 &&
+                `, ${streakRow!.current_streak}-day streak${
+                  streakRow!.best_streak > streakRow!.current_streak ? ` (best ${streakRow!.best_streak})` : ''
+                }`}
             </p>
           </div>
-        ) : (
-          <ul className="mt-3 space-y-2">
-            {completed.map((r) => (
-              <li
-                key={r.id}
-                className="flex items-center justify-between rounded-xl border border-[#1B2A4A]/8 bg-white px-4 py-3"
-              >
-                <span className="text-sm font-medium text-[#1B2A4A]">{r.item_slug}</span>
-                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
-                  {r.item_type} · done
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </main>
+        </div>
+
+        <div className="mt-8">
+          <div className="mb-2 flex items-center justify-between text-base text-ea-body">
+            <span>{current.name}</span>
+            <span>{next ? next.name : 'Top of the Ladder'}</span>
+          </div>
+          <div className="h-3 w-full overflow-hidden rounded-full bg-white/10">
+            <div className="h-full rounded-full bg-ea-cyan" style={{ width: `${pct}%` }} />
+          </div>
+          {next && (
+            <p className="mt-3 text-base text-ea-muted">
+              {Math.max(0, next.min - completed.length)} more to reach {next.name}
+            </p>
+          )}
+        </div>
+        <Link href="/guides" className={`${buttonVariants({ size: 'lg' })} mt-8`}>
+          Keep reading
+        </Link>
+      </section>
+
+      {/* Badges */}
+      <h2 className="ea-heading mt-16 text-3xl text-white">Badges</h2>
+      {badges.length === 0 ? (
+        <p className="mt-4 text-lg text-ea-body">Complete your first lesson to earn a badge.</p>
+      ) : (
+        <div className="mt-6 flex flex-wrap gap-3">
+          {badges.map((b) => (
+            <div
+              key={b.id}
+              className="flex min-h-[48px] items-center gap-2 rounded-full border border-white/20 bg-ea-card px-5 py-2"
+            >
+              <span className="text-xl" aria-hidden="true">
+                {b.emoji}
+              </span>
+              <span className="text-base font-bold text-white">{b.label}</span>
+              {ents.certificates && <CertShareButton credentialId={b.id} />}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Completed list */}
+      <h2 className="ea-heading mt-16 text-3xl text-white">Completed</h2>
+      {completed.length === 0 ? (
+        <p className="mt-4 text-lg text-ea-body">
+          Nothing completed yet.{' '}
+          <Link href="/guides" className="font-bold text-white underline decoration-ea-cyan decoration-2 underline-offset-4">
+            Pick a lesson
+          </Link>{' '}
+          to start climbing.
+        </p>
+      ) : (
+        <ul className="mt-6 divide-y divide-white/10 border-y border-white/10">
+          {completed.map((r) => (
+            <li key={r.id} className="flex min-h-[56px] items-center justify-between gap-4 py-3">
+              <span className="text-lg text-white">{r.item_slug}</span>
+              <span className="shrink-0 text-sm text-ea-muted">{r.item_type === 'guide' ? 'Lesson' : 'Activity'}</span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {(paymentLink || (ents.tier === 'pro' && portalUrl)) && (
-        <div className="mx-auto max-w-3xl px-4 pb-4">
+        <div className="mt-16">
           {ents.tier !== 'pro' && paymentLink && (
-            <div className="rounded-2xl border border-[#C9A84C]/30 bg-[#C9A84C]/5 p-6 text-center">
-              <p className="text-lg font-black text-[#1B2A4A]">Go Pro — $9/mo or $79/yr</p>
-              <p className="mt-1 text-sm text-[#1B2A4A]/50">
-                A much higher tutor cap, the premium 3D theme, and early access. The first 1,000
-                members lock the Founder price for life.
+            <div className="ea-card p-8">
+              <p className="ea-heading text-2xl text-white">Go Pro: $9/mo or $79/yr</p>
+              <p className="mt-2 text-lg text-ea-body">
+                A much higher tutor cap, the premium 3D theme, and early access. The first 1,000 members lock the
+                Founder price for life.
               </p>
-              <a
-                href={`${paymentLink}?client_reference_id=${user.id}`}
-                className="mt-4 inline-block rounded-xl bg-[#C9A84C] px-6 py-3 text-sm font-bold text-[#1B2A4A] transition-colors hover:bg-[#d4b55a]"
-              >
+              <a href={`${paymentLink}?client_reference_id=${user.id}`} className={`${buttonVariants({ size: 'lg' })} mt-6`}>
                 Upgrade to Pro
               </a>
             </div>
           )}
           {ents.tier === 'pro' && portalUrl && (
-            <p className="text-center text-sm">
-              <a href={portalUrl} className="font-semibold text-[#C9A84C] hover:underline">
-                Manage your subscription &rarr;
-              </a>
-            </p>
+            <a href={portalUrl} className={buttonVariants({ variant: 'outline' })}>
+              Manage your subscription
+            </a>
           )}
         </div>
       )}
-
-      <footer className="mt-10 border-t border-[#1B2A4A]/5 py-6 text-center">
-        <p className="text-xs text-[#1B2A4A]/30">ET AI Academy &middot; Bringing AI Down to Earth</p>
-      </footer>
-    </div>
+      </div>
+    </main>
   )
 }

@@ -1,30 +1,22 @@
 import Link from 'next/link'
-import { Zap } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button'
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-[#FBF8F1] dark:bg-gray-950 flex items-center justify-center p-4">
-      <div className="text-center">
-        <Link href="/" className="inline-flex flex-col items-center gap-3 mb-6">
-          <div className="w-16 h-16 bg-[#C9A84C] rounded-2xl flex items-center justify-center">
-            <Zap className="w-8 h-8 text-[#1B2A4A]" />
-          </div>
-          <span className="font-bold text-xl text-[#1B2A4A] dark:text-white">ET AI Academy</span>
+    <main className="mx-auto max-w-6xl px-5 pb-8 pt-20 sm:px-8 sm:pt-28">
+      <p className="text-lg font-bold text-ea-cyan">404</p>
+      <h1 className="ea-display mt-4 max-w-3xl text-5xl text-white sm:text-7xl">This page doesn&apos;t exist.</h1>
+      <p className="mt-6 max-w-xl text-xl text-ea-body">
+        The link may be old, or the page may have moved. Every lesson is still in the library.
+      </p>
+      <div className="mt-12 flex flex-col gap-4 sm:flex-row">
+        <Link href="/guides" className={buttonVariants({ size: 'lg' })}>
+          Go to the library
         </Link>
-        <h1 className="text-6xl font-bold text-[#1B2A4A] dark:text-white mb-2">404</h1>
-        <p className="text-xl text-gray-600 dark:text-gray-300 mb-2">
-          This page does not exist.
-        </p>
-        <p className="text-sm text-gray-400 mb-8">
-          But your learning is right where you left it.
-        </p>
-        <Link href="/">
-          <Button variant="gold" size="lg">
-            Back to Home
-          </Button>
+        <Link href="/" className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+          Back to home
         </Link>
       </div>
-    </div>
+    </main>
   )
 }

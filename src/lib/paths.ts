@@ -5,6 +5,7 @@
  * Free users see and walk every curated path; the PERSONALIZED path builder
  * (Ada) is gated by entitlements.learningPaths (Pro perk).
  */
+import { isExploreEnabled } from '@/lib/flags'
 
 export type PathStep = {
   type: 'guide' | 'content'
@@ -88,6 +89,47 @@ export const LEARNING_PATHS: LearningPath[] = [
   },
 ]
 
-export function stepHref(step: PathStep): string {
-  return step.type === 'guide' ? `/guides/${step.slug}` : `/explore/${step.slug}`
+/**
+ * Where a path step lives, or null when its surface is switched off.
+ * Content steps live under /explore, which is parked behind EXPLORE_ENABLED
+ * (2026-12-02); while it is off those steps render as "Coming soon", unlinked.
+ */
+export function stepHref(step: PathStep, exploreEnabled: boolean = isExploreEnabled()): string | null {
+  if (step.type === 'guide') return `/guides/${step.slug}`
+  return exploreEnabled ? `/explore/${step.slug}` : null
+}
+
+/** Steps a visitor can open right now. */
+export function reachableSteps(path: LearningPath, exploreEnabled: boolean = isExploreEnabled()): PathStep[] {
+  return path.steps.filter((s) => stepHref(s, exploreEnabled) !== null)
+}
+
+/**
+ * A path is listed only when at least this many of its lessons open today
+ * (2026-12-02: while Explore is parked, Prompt Master would be 4 of 5 "Coming soon").
+ * Paths shorter than this need every step to open.
+ */
+export const MIN_OPENABLE_STEPS = 4
+
+/** Paths a visitor can mostly walk right now (others are hidden, not shown half-empty). */
+export function visiblePaths(exploreEnabled: boolean = isExploreEnabled()): LearningPath[] {
+  return LEARNING_PATHS.filter(
+    (p) => reachableSteps(p, exploreEnabled).length >= Math.min(MIN_OPENABLE_STEPS, p.steps.length),
+  )
+}
+
+/** The next path step after a guide, if that guide sits on a curated path. */
+export function nextStepAfterGuide(
+  slug: string,
+  exploreEnabled: boolean = isExploreEnabled(),
+): { path: LearningPath; step: PathStep; href: string } | null {
+  for (const path of LEARNING_PATHS) {
+    const i = path.steps.findIndex((s) => s.type === 'guide' && s.slug === slug)
+    if (i === -1) continue
+    for (const step of path.steps.slice(i + 1)) {
+      const href = stepHref(step, exploreEnabled)
+      if (href) return { path, step, href }
+    }
+  }
+  return null
 }

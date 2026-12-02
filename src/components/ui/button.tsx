@@ -3,24 +3,37 @@ import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
+/**
+ * Academy buttons, matched to etaiworld.ai (2026-12-02):
+ * - primary (default): cyan pill, black text — one per screen where possible.
+ * - outline: white outline pill on black — the secondary action.
+ * Every size is at least 48px tall with 16px+ text (Ernest: "clickable buttons
+ * should always be bigger"). `gold` is kept as an alias of primary so older
+ * call sites keep working; gold is a logo accent only, never a button colour.
+ */
+const primary =
+  'bg-ea-cyan text-black hover:bg-[#66F6FF] active:bg-[#00D4E0] shadow-[0_0_0_0_rgba(0,240,255,0)] hover:shadow-glow-sm'
+const outline = 'border-2 border-white bg-transparent text-white hover:bg-white hover:text-black'
+
 const buttonVariants = cva(
-  'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-bold tracking-[-0.01em] transition-[background-color,color,box-shadow,border-color] duration-150 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-ea-cyan disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
-        default: 'bg-[#1B2A4A] text-white hover:bg-[#1B2A4A]/90',
-        gold: 'bg-[#C9A84C] text-[#1B2A4A] font-semibold hover:bg-[#C9A84C]/90',
+        default: primary,
+        primary,
+        gold: primary,
+        outline,
+        secondary: 'bg-ea-raised text-white hover:bg-[#262626] border border-white/10',
         destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
-        outline: 'border border-[#1B2A4A] bg-transparent text-[#1B2A4A] hover:bg-[#1B2A4A] hover:text-white dark:border-gray-600 dark:text-white dark:hover:bg-white/10',
-        secondary: 'bg-[#C9A84C]/15 text-[#1B2A4A] hover:bg-[#C9A84C]/25 dark:text-[#C9A84C]',
-        ghost: 'hover:bg-accent hover:text-accent-foreground',
-        link: 'text-[#1B2A4A] underline decoration-[#C9A84C] decoration-2 underline-offset-4 hover:text-[#C9A84C] dark:text-[#C9A84C]',
+        ghost: 'text-white hover:bg-white/10',
+        link: 'text-ea-cyan underline decoration-2 underline-offset-4 hover:text-white',
       },
       size: {
-        default: 'h-10 px-4 py-2',
-        sm: 'h-9 rounded-md px-3',
-        lg: 'h-11 rounded-md px-8',
-        icon: 'h-10 w-10',
+        default: 'min-h-[48px] px-7 py-3 text-base',
+        sm: 'min-h-[48px] px-5 py-2.5 text-base',
+        lg: 'min-h-[56px] px-9 py-3.5 text-lg',
+        icon: 'h-12 w-12',
       },
     },
     defaultVariants: {

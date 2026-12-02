@@ -3,49 +3,29 @@
 @tailwind utilities;
 
 @layer base {
+  /* Academy runs dark everywhere, matching etaiworld.ai (2026-12-02).
+     shadcn primitives read these tokens, so they inherit the black look. */
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 222 47% 19%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222 47% 11%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222 47% 19%;
-    --radius: 0.75rem;
-  }
-
-  .dark {
-    --background: 222 47% 7%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 11%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 11%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 43 92% 61%;
-    --primary-foreground: 222 47% 11%;
-    --secondary: 222 47% 15%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 222 47% 15%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 222 47% 15%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 222 47% 20%;
-    --input: 222 47% 20%;
-    --ring: 43 92% 61%;
+    --background: 0 0% 0%;
+    --foreground: 0 0% 100%;
+    --card: 0 0% 6.7%;
+    --card-foreground: 0 0% 100%;
+    --popover: 0 0% 6.7%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 184 100% 50%;
+    --primary-foreground: 0 0% 0%;
+    --secondary: 0 0% 10%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 0 0% 10%;
+    --muted-foreground: 0 0% 60%;
+    --accent: 0 0% 10%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 18%;
+    --input: 0 0% 24%;
+    --ring: 184 100% 50%;
+    --radius: 1rem;
   }
 }
 
@@ -53,10 +33,129 @@
   * {
     @apply border-border;
   }
-  body {
-    @apply bg-background text-foreground;
-    font-feature-settings: "rlig" 1, "calt" 1;
+  html {
+    background: #000;
+    color-scheme: dark;
   }
+  body {
+    @apply bg-black text-white antialiased;
+    font-feature-settings: "kern" 1;
+  }
+  /* One focus style for every interactive element: a cyan ring that reads on black. */
+  :focus-visible {
+    outline: 3px solid #00F0FF;
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: #00F0FF;
+    color: #000;
+  }
+}
+
+@layer components {
+  /* Display type: the heavy, tight Helvetica headline from etaiworld.ai. */
+  .ea-display {
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+  }
+  .ea-heading {
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+  /* Card: near-black panel; a soft cyan glow answers hover/focus. */
+  .ea-card {
+    border-radius: 1.5rem;
+    background: #111;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  }
+  a.ea-card:hover,
+  a.ea-card:focus-visible,
+  button.ea-card:hover {
+    border-color: rgba(0, 240, 255, 0.45);
+    box-shadow: 0 0 40px rgba(0, 240, 255, 0.18);
+    background: #141414;
+  }
+}
+
+/* ============ Academy v2 motion + art (2026-12-02) ============
+   Rhythm: Fibonacci px (8/13/21/34/55/89), Fibonacci ms and seconds for motion.
+   Every effect below is switched off under prefers-reduced-motion. */
+@layer components {
+  /* Card CTA: a big cyan-outline pill inside a clickable card (the whole card is the link). */
+  .ea-card-cta {
+    display: inline-flex;
+    min-height: 56px;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    border: 2px solid #00F0FF;
+    padding: 0 21px;
+    font-size: 18px;
+    white-space: nowrap;
+    text-align: center;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #00F0FF;
+    transition: background-color 144ms ease, color 144ms ease;
+  }
+  @media (min-width: 640px) {
+    .ea-card-cta { width: auto; padding: 0 34px; }
+  }
+  a.ea-card:hover .ea-card-cta,
+  a.ea-card:focus-visible .ea-card-cta {
+    background: #00F0FF;
+    color: #000;
+  }
+  /* Line art: cyan strokes with a soft glow. */
+  .ea-lineart {
+    filter: drop-shadow(0 0 5px rgba(0, 240, 255, 0.45));
+  }
+  /* Illustration panel: a faint blueprint dot grid on a darker plate, 13px pitch. */
+  .ea-blueprint {
+    background-color: #070707;
+    background-image: radial-gradient(rgba(0, 240, 255, 0.16) 1px, transparent 1px);
+    background-size: 13px 13px;
+    background-position: center;
+  }
+}
+
+/* Primary hero button: one slow cyan breath every 3s. */
+@keyframes ea-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 240, 255, 0), 0 0 21px rgba(0, 240, 255, 0.25); }
+  50% { box-shadow: 0 0 0 8px rgba(0, 240, 255, 0.12), 0 0 34px rgba(0, 240, 255, 0.45); }
+}
+.ea-pulse { animation: ea-pulse 3s ease-in-out infinite; }
+
+/* Hero orbit: one full turn every 89s; icons counter-turn so they stay upright. */
+@keyframes ea-spin { to { transform: rotate(360deg); } }
+.ea-orbit { animation: ea-spin 89s linear infinite; }
+.ea-orbit-counter { animation: ea-spin 89s linear infinite reverse; }
+.ea-core { filter: drop-shadow(0 0 13px rgba(0, 240, 255, 0.7)); }
+
+/* Scroll reveal: fade + rise 13px, once. Hidden only after RevealOnScroll has run. */
+[data-reveal] {
+  transition: opacity 610ms ease-out, transform 610ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+html[data-reveal-ready] [data-reveal]:not(.is-revealed) {
+  opacity: 0;
+  transform: translateY(13px);
+}
+
+/* Hover lift: desktop pointers only. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .ea-lift { transition: transform 233ms ease, border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease; }
+  a.ea-lift:hover { transform: translateY(-5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ea-pulse, .ea-orbit, .ea-orbit-counter { animation: none !important; }
+  [data-reveal] { transition: none !important; }
+  html[data-reveal-ready] [data-reveal]:not(.is-revealed) { opacity: 1; transform: none; }
+  .ea-card-cta { transition: none; }
 }
 
 /* Safe area for mobile */
@@ -78,11 +177,11 @@ html {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d1d5db;
+  background: #333;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
+  background: #555;
 }
 
 /* ============ Immersive layer (P4) ============ */
@@ -131,6 +230,7 @@ html {
   .float-slow { animation: none !important; }
   .holo-badge, .holo-badge > span::after { animation: none !important; }
   html { scroll-behavior: auto; }
+  .ea-card { transition: none !important; }
 }
 
 /* ============ Extended brand palette (from the ET AI commercial, 2026-07-21) ============ */

@@ -16,7 +16,48 @@ const config: Config = {
       },
     },
     extend: {
+      // Ernest's "algorithm" (2026-12-02): Fibonacci spacing and a golden-ratio type scale.
+      // Spacing steps are consecutive Fibonacci numbers in px: p-fib-21, gap-fib-34, mt-fib-55 ...
+      spacing: {
+        'fib-8': '8px',
+        'fib-13': '13px',
+        'fib-21': '21px',
+        'fib-34': '34px',
+        'fib-55': '55px',
+        'fib-89': '89px',
+        'fib-144': '144px',
+      },
+      // Type steps multiply by phi (1.618) from a 16px base: 16 -> 26 -> 42 -> 68 -> 110.
+      // Line heights shrink as size grows so big headlines stay tight.
+      fontSize: {
+        'phi-0': ['16px', { lineHeight: '1.618' }],
+        // Half step (16 x sqrt(phi) ~ 20px) for lead paragraphs, so body copy reads well on phones.
+        'phi-half': ['20px', { lineHeight: '1.5' }],
+        'phi-1': ['26px', { lineHeight: '1.236' }],
+        'phi-2': ['42px', { lineHeight: '1.05' }],
+        'phi-3': ['68px', { lineHeight: '1' }],
+        'phi-4': ['110px', { lineHeight: '0.95' }],
+      },
+      gridTemplateColumns: {
+        // Golden split: 61.8% text, 38.2% visual.
+        golden: 'minmax(0,1.618fr) minmax(0,1fr)',
+      },
+      fontFamily: {
+        // The etaiworld.ai look (2026-12-02): one heavy grotesque, no web-font download.
+        sans: ['"Helvetica Neue"', 'Helvetica', 'Arial', 'sans-serif'],
+      },
       colors: {
+        // Academy palette, matched to etaiworld.ai (2026-12-02).
+        ea: {
+          black: '#000000', // page
+          card: '#111111', // cards, inputs
+          raised: '#1A1A1A', // hover / nested surfaces
+          line: 'rgba(255,255,255,0.14)', // hairlines and outlines
+          body: '#C8C8C8', // body copy on black (AA: 12.6:1)
+          muted: '#9A9A9A', // secondary copy on black (AA: 7.4:1)
+          cyan: '#00F0FF', // the one accent: primary pills, focus, glows
+          gold: '#C9A84C', // logo mark only, never a button
+        },
         // ET AI Brand Colors
         cosmic: {
           navy: '#1B2A4A',
@@ -60,6 +101,10 @@ const config: Config = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
+      },
+      boxShadow: {
+        glow: '0 0 40px rgba(0,240,255,0.25)',
+        'glow-sm': '0 0 24px rgba(0,240,255,0.18)',
       },
       borderRadius: {
         lg: 'var(--radius)',

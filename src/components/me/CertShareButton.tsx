@@ -33,9 +33,9 @@ export default function CertShareButton({ credentialId }: { credentialId: string
     <button
       type="button"
       onClick={mint}
-      className="ml-1 text-[11px] font-semibold text-[#C9A84C]/80 transition-colors hover:text-[#C9A84C] hover:underline"
+      className="ml-1 min-h-[40px] rounded-full px-3 text-sm font-bold text-ea-cyan underline-offset-4 hover:underline"
     >
-      Certificate &rarr;
+      Share certificate
     </button>
   )
 }
