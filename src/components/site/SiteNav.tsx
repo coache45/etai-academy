@@ -8,7 +8,7 @@ const LINKS = [
   { href: '/paths', label: 'Learning Paths' },
 ] as const
 
-/** Main nav links; marks the current section with aria-current and a cyan underline. */
+/** Main nav links plus the ET AI World hub link; marks the current section with aria-current and a cyan underline. */
 export default function SiteNav() {
   const pathname = usePathname() ?? ''
   return (
@@ -33,6 +33,13 @@ export default function SiteNav() {
           </Link>
         )
       })}
+      {/* Parent hub (2026-12-06): the way back to etaiworld.ai from every Academy page. */}
+      <a
+        href="https://etaiworld.ai"
+        className="flex min-h-[52px] flex-1 items-center justify-center px-5 text-base font-bold text-ea-gold transition-colors hover:text-white sm:min-h-[48px] sm:flex-none sm:rounded-full sm:hover:bg-white/10"
+      >
+        ET AI World
+      </a>
     </nav>
   )
 }
