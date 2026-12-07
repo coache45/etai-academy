@@ -96,9 +96,10 @@ export default function AcademyHome() {
               AI, explained like you&apos;re five.
             </h1>
             <p className="mt-fib-21 max-w-[34ch] text-phi-half text-ea-body sm:mt-fib-34 sm:text-phi-1 sm:leading-[1.382]">
-              For moms building a business, curious kids, workers leveling up, and anyone who loves taking
-              electronics apart.
+              For moms building a business, curious kids, workers leveling up, and anyone at any level who
+              just wants to understand and learn AI.
             </p>
+            <p className="mt-fib-13 text-base font-bold uppercase tracking-[0.2em] text-ea-gold">Bringing AI down to earth</p>
             <div className="mt-fib-34 flex flex-col gap-fib-13 sm:flex-row">
               <Link href="/guides" className={`${buttonVariants({ size: 'lg' })} ea-pulse`}>
                 Start reading
