@@ -92,10 +92,11 @@ Deno.serve(async (req: Request) => {
     return new Response('Bad event', { status: 400 })
   }
 
-  const supabase = createClient(
-    Deno.env.get('SUPABASE_URL')!,
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-  )
+  // Admin client on the per-consumer secret key named 'stripe_webhook' (sb_secret_...).
+  // The legacy service_role key is being deactivated; fail closed if the key is missing.
+  const adminKey = getAdminKey()
+  if (!adminKey) return new Response('Admin key not configured', { status: 503 })
+  const supabase = createClient(Deno.env.get('SUPABASE_URL')!, adminKey)
 
   // Idempotency: first writer wins; duplicates ack without reprocessing.
   const { error: ledgerErr } = await supabase
@@ -218,4 +219,14 @@ Deno.serve(async (req: Request) => {
 
 function getWebhookSecret(): string {
   return Deno.env.get('STRIPE_WEBHOOK_SECRET') ?? ''
+}
+
+// SUPABASE_SECRET_KEYS is a JSON object of all project secret keys, keyed by name.
+function getAdminKey(): string {
+  try {
+    const keys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}')
+    return typeof keys?.stripe_webhook === 'string' ? keys.stripe_webhook : ''
+  } catch {
+    return ''
+  }
 }
