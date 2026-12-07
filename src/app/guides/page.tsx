@@ -5,6 +5,7 @@ import { isPublicCategory } from '@/types/guides'
 import { isTutorEnabled } from '@/lib/tutor/flag'
 import { isExploreEnabled, isPodcastEnabled } from '@/lib/flags'
 import { buttonVariants } from '@/components/ui/button'
+import SignedOutOnly from '@/components/site/SignedOutOnly'
 
 interface PageProps {
   searchParams: { category?: string; tab?: string }
@@ -73,13 +74,15 @@ export default async function AcademyPage({ searchParams }: PageProps) {
         <GuidesBrowser guides={light} initialCategory={initialCategory} />
       </div>
 
-      {/* One quiet next step */}
+      {/* One quiet next step, for visitors who are not signed in */}
+      <SignedOutOnly>
       <div className="mt-24 flex flex-col items-start gap-6 border-t border-white/10 pt-12 sm:flex-row sm:items-center sm:justify-between">
         <p className="ea-heading text-2xl text-white sm:text-3xl">Want to save your progress?</p>
         <Link href="/signup" className={buttonVariants({ variant: 'outline' })}>
           Create a free account
         </Link>
       </div>
+      </SignedOutOnly>
     </main>
   )
 }

@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getEntitlements } from '@/lib/entitlements'
 import CertShareButton from '@/components/me/CertShareButton'
 import { buttonVariants } from '@/components/ui/button'
+import SignOutButton from '@/components/site/SignOutButton'
 
 // Per-user page — always render at request time with the signed-in user's session.
 export const dynamic = 'force-dynamic'
@@ -86,6 +87,8 @@ export default async function MePage() {
           <span className="rounded-full border border-ea-gold/60 px-4 py-1.5 text-sm font-bold text-ea-gold">Founder</span>
         )}
       </div>
+
+      <SignOutButton className={buttonVariants({ variant: 'outline', size: 'sm' }) + ' mt-6'} />
 
       {/* Ladder card */}
       <section className="mt-12 ea-card p-7 sm:p-10" aria-labelledby="ladder">
