@@ -1,6 +1,9 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { z } from 'zod'
+import { requireAdmin } from '@/lib/auth/require-admin'
 import { fetchAllGuides, insertGuide, updateGuide, deleteGuide, generateSlug } from '@/lib/guides/queries'
+
+export const dynamic = 'force-dynamic'
 
 const ChapterSchema = z.object({
   title: z.string(),
@@ -42,6 +45,9 @@ const DeleteSchema = z.object({
 
 // GET: List all guides (admin view — includes unpublished)
 export async function GET() {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   try {
     const guides = await fetchAllGuides()
     return NextResponse.json({ guides, count: guides.length })
@@ -52,6 +58,9 @@ export async function GET() {
 
 // POST: Create a new guide manually
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   try {
     const body = await request.json()
     const parsed = CreateSchema.safeParse(body)
@@ -89,6 +98,9 @@ export async function POST(request: NextRequest) {
 
 // PATCH: Update an existing guide
 export async function PATCH(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   try {
     const body = await request.json()
     const parsed = UpdateSchema.safeParse(body)
@@ -115,6 +127,9 @@ export async function PATCH(request: NextRequest) {
 
 // DELETE: Remove a guide
 export async function DELETE(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   try {
     const body = await request.json()
     const parsed = DeleteSchema.safeParse(body)
