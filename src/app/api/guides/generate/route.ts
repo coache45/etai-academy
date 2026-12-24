@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { z } from 'zod'
+import { requireAdmin } from '@/lib/auth/require-admin'
 import { insertGuide, generateSlug } from '@/lib/guides/queries'
 import type { GuideCategory, GuideDifficulty, GuideChapter } from '@/types/guides'
 
@@ -47,6 +48,9 @@ OUTPUT FORMAT: Return valid JSON matching this exact structure:
 Generate 3-5 chapters. Every chapter MUST have content. At least 2 chapters should have analogies. At least 2 chapters should have steps. Return ONLY the JSON object, no markdown fences.`
 
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   try {
     const body = await request.json()
     const parsed = GenerateSchema.safeParse(body)
