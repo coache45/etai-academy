@@ -72,6 +72,56 @@ function customerIdOf(obj: AnyObj): string | null {
   return null
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+// One-time checkout: record a paid kit. The kit is found by the payment link
+// Stripe says was used, never by anything the buyer can type into the URL.
+// deno-lint-ignore no-explicit-any
+async function recordKitPurchase(supabase: any, session: AnyObj): Promise<void> {
+  // Bank debits and similar complete first and get paid days later; those
+  // arrive again as checkout.session.async_payment_succeeded.
+  if (session.payment_status === 'unpaid') return
+  if (typeof session.payment_link !== 'string') return
+
+  const { data: kit, error: kitErr } = await supabase
+    .from('kits')
+    .select('slug')
+    .eq('payment_link_id', session.payment_link)
+    .maybeSingle()
+  if (kitErr) throw kitErr
+  if (!kit) {
+    // The Stripe account can sell other things too. Not a kit, not ours.
+    console.warn('[stripe-webhook] one-time payment is not for a kit', session.payment_link)
+    return
+  }
+
+  const ref = session.client_reference_id
+  let userId: string | null = null
+  if (typeof ref === 'string' && UUID.test(ref)) {
+    const { data: profile, error } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('id', ref)
+      .maybeSingle()
+    if (error) throw error
+    userId = profile?.id ?? null
+  }
+  if (!userId) console.error('[stripe-webhook] paid kit has no buyer account', session.id)
+
+  const { error } = await supabase.from('kit_purchases').upsert(
+    {
+      checkout_session_id: session.id,
+      kit_slug: kit.slug,
+      user_id: userId,
+      email: session.customer_details?.email ?? null,
+      payment_intent_id: typeof session.payment_intent === 'string' ? session.payment_intent : null,
+      livemode: session.livemode === true,
+    },
+    { onConflict: 'checkout_session_id', ignoreDuplicates: true }
+  )
+  if (error) throw error
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 })
 
@@ -112,7 +162,29 @@ Deno.serve(async (req: Request) => {
     const obj: AnyObj = event.data?.object ?? {}
 
     switch (event.type) {
+      case 'checkout.session.async_payment_succeeded': {
+        if (obj.mode === 'payment') await recordKitPurchase(supabase, obj)
+        break
+      }
+
+      case 'charge.refunded': {
+        // `refunded` is true only for a full refund; a partial one keeps the kit.
+        if (obj.refunded !== true || typeof obj.payment_intent !== 'string') break
+        const { error } = await supabase
+          .from('kit_purchases')
+          .update({ refunded_at: new Date().toISOString() })
+          .eq('payment_intent_id', obj.payment_intent)
+          .is('refunded_at', null)
+        if (error) throw error
+        break
+      }
+
       case 'checkout.session.completed': {
+        // A one-time payment must never touch the subscription's customer link.
+        if (obj.mode === 'payment') {
+          await recordKitPurchase(supabase, obj)
+          break
+        }
         // Link the Stripe customer to the Supabase user.
         // Payment Link buy button appends ?client_reference_id=<user.id>.
         const customerId = customerIdOf(obj)

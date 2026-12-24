@@ -208,6 +208,86 @@ export type Database = {
         }
         Relationships: []
       }
+      kit_purchases: {
+        Row: {
+          checkout_session_id: string
+          created_at: string
+          email: string | null
+          kit_slug: string
+          livemode: boolean
+          payment_intent_id: string | null
+          refunded_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          checkout_session_id: string
+          created_at?: string
+          email?: string | null
+          kit_slug: string
+          livemode: boolean
+          payment_intent_id?: string | null
+          refunded_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          checkout_session_id?: string
+          created_at?: string
+          email?: string | null
+          kit_slug?: string
+          livemode?: boolean
+          payment_intent_id?: string | null
+          refunded_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kit_purchases_kit_slug_fkey"
+            columns: ["kit_slug"]
+            isOneToOne: false
+            referencedRelation: "kits"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
+      kits: {
+        Row: {
+          cleared_for_sale: boolean
+          created_at: string
+          files: Json
+          payment_link_id: string | null
+          payment_link_url: string | null
+          price_cents: number
+          slug: string
+          sort_order: number
+          summary: string
+          title: string
+        }
+        Insert: {
+          cleared_for_sale?: boolean
+          created_at?: string
+          files?: Json
+          payment_link_id?: string | null
+          payment_link_url?: string | null
+          price_cents: number
+          slug: string
+          sort_order?: number
+          summary?: string
+          title: string
+        }
+        Update: {
+          cleared_for_sale?: boolean
+          created_at?: string
+          files?: Json
+          payment_link_id?: string | null
+          payment_link_url?: string | null
+          price_cents?: number
+          slug?: string
+          sort_order?: number
+          summary?: string
+          title?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
