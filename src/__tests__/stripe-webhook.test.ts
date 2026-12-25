@@ -1,0 +1,166 @@
+import { createHmac } from 'node:crypto'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+const BUYER = '11111111-1111-4111-8111-111111111111'
+const SECRET = 'signing-secret-for-tests'
+
+type Row = Record<string, unknown>
+const h = vi.hoisted(() => ({ db: {} as Record<string, Record<string, unknown>[]>, failUpsert: false }))
+
+// A tiny in-memory stand-in for the Supabase client, enough for the handler.
+vi.mock('@supabase/supabase-js', () => ({
+  createClient: () => ({
+    rpc: async () => ({ data: false, error: null }),
+    from: (table: string) => {
+      const rows = (h.db[table] ??= [])
+      const tests: ((r: Row) => boolean)[] = []
+      let run = () => {}
+      const hits = () => rows.filter((r) => tests.every((t) => t(r)))
+      const where = (c: string, v: unknown) => (tests.push((r) => r[c] === v), q)
+      const q = {
+        select: () => q,
+        eq: where,
+        is: where,
+        maybeSingle: async () => ({ data: hits()[0] ?? null, error: null }),
+        insert: async (row: Row) => {
+          if (rows.some((r) => r.id === row.id)) return { error: { code: '23505' } }
+          rows.push(row)
+          return { error: null }
+        },
+        upsert: async (row: Row) => {
+          if (h.failUpsert) return { error: new Error('db down') }
+          if (!rows.some((r) => r.checkout_session_id === row.checkout_session_id)) rows.push(row)
+          return { error: null }
+        },
+        update: (v: Row) => ((run = () => hits().forEach((r) => Object.assign(r, v))), q),
+        delete: () => ((run = () => hits().forEach((r) => rows.splice(rows.indexOf(r), 1))), q),
+        then: (ok: (r: unknown) => unknown) => {
+          run()
+          return Promise.resolve({ error: null }).then(ok)
+        },
+      }
+      return q
+    },
+  }),
+}))
+
+let handler: (req: Request) => Promise<Response>
+
+beforeAll(async () => {
+  const env: Record<string, string> = {
+    STRIPE_WEBHOOK_SECRET: SECRET,
+    SUPABASE_URL: 'http://localhost',
+    SUPABASE_SECRET_KEYS: JSON.stringify({ stripe_webhook: 'test' }),
+  }
+  vi.stubGlobal('Deno', {
+    env: { get: (k: string) => env[k] },
+    serve: (fn: typeof handler) => (handler = fn),
+  })
+  // Computed path: the function is Deno code, outside the app's type check.
+  const file = '../../supabase/functions/stripe-webhook/index.ts'
+  await import(/* @vite-ignore */ file)
+})
+
+beforeEach(() => {
+  h.failUpsert = false
+  h.db = {
+    stripe_events: [],
+    kits: [{ slug: 'one', payment_link_id: 'plink_one' }],
+    kit_purchases: [],
+    profiles: [{ id: BUYER, email: 'buyer@example.com', stripe_customer_id: 'cus_pro' }],
+  }
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+})
+
+let n = 0
+function send(type: string, object: Row, { id = `evt_${++n}`, secret = SECRET } = {}) {
+  const body = JSON.stringify({ id, type, data: { object } })
+  const t = Math.floor(Date.now() / 1000)
+  const v1 = createHmac('sha256', secret).update(`${t}.${body}`).digest('hex')
+  return handler(
+    new Request('http://localhost', { method: 'POST', body, headers: { 'stripe-signature': `t=${t},v1=${v1}` } })
+  )
+}
+const session = (extra: Row = {}): Row => ({
+  id: 'cs_1',
+  mode: 'payment',
+  payment_status: 'paid',
+  payment_link: 'plink_one',
+  payment_intent: 'pi_1',
+  client_reference_id: BUYER,
+  customer: 'cus_other',
+  customer_details: { email: 'buyer@example.com' },
+  livemode: false,
+  ...extra,
+})
+
+describe('stripe webhook: kits', () => {
+  it('records a paid kit for the buyer and leaves their subscription link alone', async () => {
+    expect((await send('checkout.session.completed', session())).status).toBe(200)
+    expect(h.db.kit_purchases).toEqual([
+      expect.objectContaining({ kit_slug: 'one', user_id: BUYER, payment_intent_id: 'pi_1', livemode: false }),
+    ])
+    expect(h.db.profiles[0].stripe_customer_id).toBe('cus_pro')
+  })
+
+  it('refuses a forged message', async () => {
+    const res = await send('checkout.session.completed', session(), { secret: 'wrong' })
+    expect(res.status).toBe(400)
+    expect(h.db.kit_purchases).toEqual([])
+  })
+
+  it('records one purchase when Stripe sends the message twice', async () => {
+    await send('checkout.session.completed', session(), { id: 'evt_same' })
+    await send('checkout.session.completed', session(), { id: 'evt_same' })
+    await send('checkout.session.completed', session())
+    expect(h.db.kit_purchases).toHaveLength(1)
+  })
+
+  it('waits for a slow payment to clear', async () => {
+    await send('checkout.session.completed', session({ payment_status: 'unpaid' }))
+    expect(h.db.kit_purchases).toEqual([])
+    await send('checkout.session.async_payment_succeeded', session())
+    expect(h.db.kit_purchases).toHaveLength(1)
+  })
+
+  it('ignores other one-time sales on the same Stripe account', async () => {
+    for (const payment_link of ['plink_else', null]) {
+      expect((await send('checkout.session.completed', session({ payment_link }))).status).toBe(200)
+    }
+    expect(h.db.kit_purchases).toEqual([])
+    expect(h.db.profiles[0].stripe_customer_id).toBe('cus_pro')
+  })
+
+  it('keeps the record when the buyer id is missing, unknown or not an id', async () => {
+    const refs = [null, '22222222-2222-4222-8222-222222222222', 'x,or(1)']
+    for (const client_reference_id of refs) {
+      await send('checkout.session.completed', session({ id: `cs_${client_reference_id}`, client_reference_id }))
+    }
+    expect(h.db.kit_purchases.map((p) => p.user_id)).toEqual([null, null, null])
+  })
+
+  it('lets Stripe retry when the purchase could not be saved', async () => {
+    h.failUpsert = true
+    expect((await send('checkout.session.completed', session(), { id: 'evt_r' })).status).toBe(500)
+    h.failUpsert = false
+    expect((await send('checkout.session.completed', session(), { id: 'evt_r' })).status).toBe(200)
+    expect(h.db.kit_purchases).toHaveLength(1)
+  })
+
+  it('takes the kit back on a full refund only', async () => {
+    h.db.kit_purchases = [{ checkout_session_id: 'cs_1', payment_intent_id: 'pi_1', refunded_at: null }]
+    await send('charge.refunded', { payment_intent: 'pi_1', refunded: false })
+    expect(h.db.kit_purchases[0].refunded_at).toBeNull()
+    await send('charge.refunded', { payment_intent: 'pi_1', refunded: true })
+    expect(h.db.kit_purchases[0].refunded_at).toEqual(expect.any(String))
+  })
+})
+
+describe('stripe webhook: subscriptions', () => {
+  it('still links the customer on a subscription checkout', async () => {
+    await send('checkout.session.completed', session({ mode: 'subscription', customer: 'cus_new' }))
+    expect(h.db.profiles[0].stripe_customer_id).toBe('cus_new')
+    expect(h.db.kit_purchases).toEqual([])
+  })
+})

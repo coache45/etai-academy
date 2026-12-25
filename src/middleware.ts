@@ -26,6 +26,7 @@ const publicPaths = [
   '/share',
   '/cert',
   '/paths',
+  '/kits', // 404s itself unless KITS_MODE allows the visitor
 ]
 
 export async function middleware(request: NextRequest) {

@@ -1,0 +1,78 @@
+/**
+ * Trainer kits: who may see the shop, what they own, and which payment links
+ * are safe to show. Server-only (uses the service-role client).
+ *
+ * KITS_MODE:
+ * - unset / anything else = off: /kits is a 404.
+ * - 'test' = admins only (ADMIN_USER_IDS), Stripe test links only. Stripe's
+ *   test cards are public, so an open test shop would give the kits away.
+ * - 'live' = everyone, live links only, and only kits marked cleared_for_sale.
+ */
+import { parseAdminIds } from '@/lib/auth/require-admin'
+import { createServiceClient } from '@/lib/supabase/server'
+
+export type KitsMode = 'off' | 'test' | 'live'
+
+export type KitFile = { key: string; label: string; path: string }
+
+export type Kit = {
+  slug: string
+  title: string
+  summary: string
+  priceCents: number
+  paymentLinkUrl: string | null
+  files: KitFile[]
+  clearedForSale: boolean
+}
+
+export function getKitsMode(): KitsMode {
+  const mode = process.env.KITS_MODE
+  return mode === 'test' || mode === 'live' ? mode : 'off'
+}
+
+export function canSeeKits(mode: KitsMode, userId: string | undefined): boolean {
+  if (mode === 'live') return true
+  if (mode === 'test') {
+    return !!userId && parseAdminIds(process.env.ADMIN_USER_IDS).has(userId.toLowerCase())
+  }
+  return false
+}
+
+/** The buy link for this buyer, or null when the link does not belong to the current mode. */
+export function buyUrl(mode: KitsMode, link: string | null, userId: string): string | null {
+  if (mode === 'off' || !link?.startsWith('https://buy.stripe.com/')) return null
+  const isTestLink = link.startsWith('https://buy.stripe.com/test_')
+  if (isTestLink !== (mode === 'test')) return null
+  const url = new URL(link)
+  url.searchParams.set('client_reference_id', userId)
+  return url.toString()
+}
+
+export async function fetchKits(): Promise<Kit[]> {
+  const { data, error } = await createServiceClient()
+    .from('kits')
+    .select('slug, title, summary, price_cents, payment_link_url, files, cleared_for_sale')
+    .order('sort_order')
+  if (error) throw error
+  return data.map((k) => ({
+    slug: k.slug,
+    title: k.title,
+    summary: k.summary,
+    priceCents: k.price_cents,
+    paymentLinkUrl: k.payment_link_url,
+    files: k.files as KitFile[],
+    clearedForSale: k.cleared_for_sale,
+  }))
+}
+
+/** Slugs this user has paid for in the current mode, refunds excluded. */
+export async function fetchOwnedSlugs(mode: KitsMode, userId: string): Promise<Set<string>> {
+  const { data, error } = await createServiceClient()
+    .from('kit_purchases')
+    .select('kit_slug')
+    .eq('user_id', userId)
+    .eq('livemode', mode === 'live')
+    .is('refunded_at', null)
+  if (error) throw error
+  return new Set(data.map((p) => p.kit_slug))
+}
