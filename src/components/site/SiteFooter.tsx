@@ -8,7 +8,7 @@ export default function SiteFooter() {
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-5 py-14 sm:flex-row sm:items-end sm:justify-between sm:px-8">
         <div>
           <p className="ea-heading text-3xl text-white sm:text-4xl">Bringing AI Down to Earth</p>
-          <p className="mt-3 text-base text-ea-muted">The AI Academy by ET AI. Free while in beta.</p>
+          <p className="mt-3 text-base text-ea-muted">The AI Academy by ET AI. Lessons are free while in beta.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <a
