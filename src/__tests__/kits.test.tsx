@@ -17,7 +17,9 @@ vi.mock('next/navigation', () => ({
   notFound: () => {
     throw new Error('NEXT_NOT_FOUND')
   },
+  usePathname: () => '/',
 }))
+vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({ auth: {} }) }))
 vi.mock('@/lib/supabase/server', () => ({
   createClient: () => ({ auth: { getUser: h.getUser } }),
   createServiceClient: () => ({
@@ -37,7 +39,9 @@ vi.mock('@/lib/supabase/server', () => ({
 }))
 
 import { GET } from '@/app/api/kits/[slug]/[file]/route'
+import { GET as getAccess } from '@/app/api/kits/access/route'
 import KitsPage from '@/app/kits/page'
+import SiteHeader from '@/components/site/SiteHeader'
 import { buyUrl } from '@/lib/kits'
 
 const kit = (slug: string, extra: Row = {}): Row => ({
@@ -102,6 +106,28 @@ describe('who can see the shop', () => {
     expect(html).toContain('Title two')
     expect(html).toContain('Sign in to buy')
     expect(html).not.toContain('buy.stripe.com')
+  })
+})
+
+describe('menu link', () => {
+  const access = async () => (await getAccess()).json()
+
+  it.each([
+    ['test', ADMIN, true],
+    ['test', OTHER, false],
+    ['test', null, false],
+    ['live', null, true],
+    ['', ADMIN, false],
+  ])('mode %j, user %j: open is %j', async (mode, id, open) => {
+    vi.stubEnv('KITS_MODE', mode)
+    as(id)
+    expect(await access()).toEqual({ open })
+  })
+
+  it('is in the page itself only when the shop is live', () => {
+    expect(renderToStaticMarkup(<SiteHeader />)).not.toContain('/kits')
+    vi.stubEnv('KITS_MODE', 'live')
+    expect(renderToStaticMarkup(<SiteHeader />)).toContain('href="/kits"')
   })
 })
 
