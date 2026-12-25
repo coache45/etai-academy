@@ -20,7 +20,8 @@ Kit names, prices, links and files live in the database and private storage, nev
 ## Before `KITS_MODE=live`
 - Safety text approved, then `cleared_for_sale = true` on that kit. Live mode lists nothing else.
 - Live payment links, live webhook secret. A test link never shows in live mode, and a live link never shows in test mode.
-- `/trust` and the footer say the Academy is free and list what is stored. Update both: purchases are stored too.
+- `/trust` adds what is stored about a purchase by itself once `KITS_MODE=live` is built. Read that page after the redeploy.
+- The license and refund terms are approved and linked beside the Buy button.
 
 ## Roll back
 Remove `KITS_MODE` and redeploy: the shop is a 404 again. Nothing else needs undoing.

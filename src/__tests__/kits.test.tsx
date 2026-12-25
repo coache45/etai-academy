@@ -41,6 +41,7 @@ vi.mock('@/lib/supabase/server', () => ({
 import { GET } from '@/app/api/kits/[slug]/[file]/route'
 import { GET as getAccess } from '@/app/api/kits/access/route'
 import KitsPage from '@/app/kits/page'
+import TrustPage from '@/app/trust/page'
 import SiteHeader from '@/components/site/SiteHeader'
 import { buyUrl } from '@/lib/kits'
 
@@ -128,6 +129,22 @@ describe('menu link', () => {
     expect(renderToStaticMarkup(<SiteHeader />)).not.toContain('/kits')
     vi.stubEnv('KITS_MODE', 'live')
     expect(renderToStaticMarkup(<SiteHeader />)).toContain('href="/kits"')
+  })
+})
+
+describe('trust page', () => {
+  it.each(['', 'test'])('says nothing about buying kits when KITS_MODE is "%s"', (mode) => {
+    vi.stubEnv('KITS_MODE', mode)
+    const html = renderToStaticMarkup(<TrustPage />)
+    expect(html).toContain('That is it.')
+    expect(html).not.toMatch(/kit/i)
+  })
+
+  it('says what a purchase stores once the shop is live', () => {
+    vi.stubEnv('KITS_MODE', 'live')
+    const html = renderToStaticMarkup(<TrustPage />)
+    expect(html).toContain('If you buy a kit')
+    expect(html).not.toContain('That is it.')
   })
 })
 

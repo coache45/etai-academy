@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { buttonVariants } from '@/components/ui/button'
+import { getKitsMode } from '@/lib/kits'
 
 export const metadata = {
   title: 'Trust & Privacy — ET AI Academy',
@@ -16,6 +17,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default function TrustPage() {
+  // The paid-kit wording appears only once kits are really on sale.
+  const selling = getKitsMode() === 'live'
+
   return (
     <main className="mx-auto max-w-6xl px-5 pb-8 pt-16 sm:px-8 sm:pt-24">
       <div className="max-w-[680px]">
@@ -25,15 +29,24 @@ export default function TrustPage() {
       <div className="mt-12 rounded-3xl border border-ea-cyan/30 bg-ea-card p-7 shadow-glow-sm">
         <p className="text-base font-bold text-ea-cyan">Beta</p>
         <p className="mt-2 text-lg leading-relaxed text-white">
-          The Academy is in beta and <strong>free to use</strong>. Things will keep improving. Thank you for being
-          early.
+          The Academy is in beta and its <strong>lessons are free</strong>.{' '}
+          {selling && 'Trainer kits are sold separately, and you see the price before you pay. '}
+          Things will keep improving. Thank you for being early.
         </p>
       </div>
 
       <Section title="What we store">
         When you create an account we keep your email, a display name you choose, and your learning progress: which
-        lessons you have completed and the badges you have earned. That is it.
+        lessons you have completed and the badges you have earned.{!selling && ' That is it.'}
       </Section>
+
+      {selling && (
+        <Section title="If you buy a kit">
+          We keep which kit your account bought, the email you paid with, the date, the payment&apos;s reference
+          number, and whether it was refunded. That is how your download buttons work. Our payment company, Stripe, takes the
+          payment. We never see or keep your full card number.
+        </Section>
+      )}
 
       <Section title="How we count visits">
         We count which pages people visit, so we know what helps. The count includes the page, the site that sent you,
