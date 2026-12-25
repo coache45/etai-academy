@@ -2,12 +2,14 @@ import Link from 'next/link'
 import { OrbitMark } from '@/components/brand/PoweredByBadge'
 import SiteNav from '@/components/site/SiteNav'
 import AuthNavLink from '@/components/site/AuthNavLink'
+import { getKitsMode } from '@/lib/kits'
 
 /**
  * The one Academy header (2026-12-02), used on every public page via the root
  * layout. Three choices only: Guides, Learning Paths, Sign in / My progress.
+ * Trainer Kits joins them when the kit shop is open to the viewer (src/lib/kits.ts).
  * Explore and The O-Spot are parked (src/lib/flags.ts) and never linked here.
- * On phones the two nav links drop to their own full-width row so every tap
+ * On phones the nav links drop to their own full-width row so every tap
  * target stays at least 48px tall.
  */
 export default function SiteHeader() {
@@ -22,7 +24,7 @@ export default function SiteHeader() {
           <OrbitMark className="h-7 w-7 shrink-0 text-ea-gold" />
           <span className="text-xl font-extrabold tracking-[-0.03em] text-white">ET AI Academy</span>
         </Link>
-        <SiteNav />
+        <SiteNav kitsMode={getKitsMode()} />
         <div className="order-2 sm:order-3 sm:ml-3">
           <AuthNavLink />
         </div>

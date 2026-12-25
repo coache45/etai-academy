@@ -13,7 +13,7 @@ Kit names, prices, links and files live in the database and private storage, nev
 6. **Vercel.** `KITS_MODE=test`, `ADMIN_USER_IDS` holds your user id. Redeploy.
 
 ## Test
-1. Signed out, `/kits` is a 404. Signed in as an admin, the kits show.
+1. Signed out, `/kits` is a 404. Signed in as an admin, the kits show and "Trainer Kits" is in the menu. Nobody else sees that link in test mode.
 2. Buy one with card `4242 4242 4242 4242`. Refresh: download buttons appear and the files open.
 3. Refund it in full in Stripe. The buttons go away.
 
