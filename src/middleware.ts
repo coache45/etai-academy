@@ -55,8 +55,9 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Skip /api (routes self-protect), Next internals, and any file with an
+    // Skip /api (routes self-protect), Next internals, Vercel's own addresses
+    // (_vercel: visitor counting would be sent to /login), and any file with an
     // extension (favicon.ico, robots.txt, images, fonts…).
-    '/((?!api|_next|.*\\..*).*)',
+    '/((?!api|_next|_vercel|.*\\..*).*)',
   ],
 }

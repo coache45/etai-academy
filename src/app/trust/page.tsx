@@ -35,6 +35,12 @@ export default function TrustPage() {
         lessons you have completed and the badges you have earned. That is it.
       </Section>
 
+      <Section title="How we count visits">
+        We count which pages people visit, so we know what helps. The count includes the page, the site that sent you,
+        your country, region and city, and the kind of device you use. It is not tied to your name, email or account.
+        Our hosting company, Vercel, does the counting for us.
+      </Section>
+
       <Section title="How it is protected">
         The site runs over HTTPS. Your progress and badges are guarded by database row-level security, which means{' '}
         <strong className="text-white">only you can read your own</strong>. No other account can see it. Password
