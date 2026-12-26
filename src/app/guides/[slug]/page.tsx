@@ -7,6 +7,7 @@ import type { GuideChapter } from '@/types/guides'
 import { MarkComplete } from '@/components/MarkComplete'
 import { buttonVariants } from '@/components/ui/button'
 import { nextStepAfterGuide } from '@/lib/paths'
+import { intellitronicsNext } from '@/lib/guides/shelves'
 import { guideMetadata } from '@/lib/seo'
 
 interface PageProps {
@@ -76,6 +77,7 @@ export default async function GuideViewerPage({ params }: PageProps) {
 
   const diffConfig = DIFFICULTY_CONFIG[guide.difficulty]
   const next = nextStepAfterGuide(guide.slug)
+  const plant = intellitronicsNext(guide)
 
   return (
     <main className="mx-auto max-w-[680px] px-5 pb-8 pt-10 sm:pt-14">
@@ -99,6 +101,20 @@ export default async function GuideViewerPage({ params }: PageProps) {
           {diffConfig.label}, {guide.chapters.length} {guide.chapters.length === 1 ? 'chapter' : 'chapters'}
         </p>
       </header>
+
+      {plant && (
+        <aside className="mt-10 rounded-3xl border border-ea-gold/40 bg-ea-card p-7">
+          <p className="text-lg text-ea-body">
+            This is a quick introduction. Lessons for people who work with machines are at Intellitronics Academy.
+          </p>
+          <a
+            href={plant.href}
+            className="mt-2 inline-flex min-h-[48px] items-center text-lg font-bold text-white underline decoration-ea-gold decoration-2 underline-offset-4"
+          >
+            {plant.title ? `Go deeper: ${plant.title}` : 'See the Intellitronics lessons'}
+          </a>
+        </aside>
+      )}
 
       {guide.chapters.length > 2 && (
         <nav aria-label="In this lesson" className="mt-12 border-y border-white/10 py-6">

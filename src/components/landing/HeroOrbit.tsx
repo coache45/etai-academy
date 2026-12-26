@@ -1,17 +1,17 @@
 import Starfield from '@/components/landing/Starfield'
-import { BriefcaseIcon, ChipIcon, GearIcon, RobotIcon } from '@/components/landing/LineArt'
+import { BriefcaseIcon, HeartIcon, PhoneIcon, RobotIcon } from '@/components/landing/LineArt'
 
 /**
  * Hero visual (2026-12-02): a slow star drift behind an orbit carrying the four
- * kinds of learner: briefcase (business), robot (kids), gear (work), chip
- * (electronics). The orbit is pure CSS (one 89s turn; icons counter-rotate so
+ * kinds of learner: briefcase (business), robot (kids), heart (couples),
+ * phone (everyday). The orbit is pure CSS (one 89s turn; icons counter-rotate so
  * they stay upright). Under prefers-reduced-motion everything renders still.
  */
 const ICONS = [
   { Icon: BriefcaseIcon, pos: 'left-1/2 top-0', label: 'business' },
-  { Icon: GearIcon, pos: 'left-full top-1/2', label: 'work' },
+  { Icon: HeartIcon, pos: 'left-full top-1/2', label: 'couples' },
   { Icon: RobotIcon, pos: 'left-1/2 top-full', label: 'kids' },
-  { Icon: ChipIcon, pos: 'left-0 top-1/2', label: 'electronics' },
+  { Icon: PhoneIcon, pos: 'left-0 top-1/2', label: 'everyday' },
 ]
 
 export default function HeroOrbit() {

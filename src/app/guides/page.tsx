@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { fetchPublishedGuides } from '@/lib/guides/queries'
 import GuidesBrowser, { type LightGuide } from '@/components/guides/GuidesBrowser'
 import { isPublicCategory } from '@/types/guides'
+import { INTELLITRONICS_URL, shelfFor } from '@/lib/guides/shelves'
 import { isTutorEnabled } from '@/lib/tutor/flag'
 import { isExploreEnabled, isPodcastEnabled } from '@/lib/flags'
 import { buttonVariants } from '@/components/ui/button'
@@ -11,7 +12,7 @@ import SignedOutOnly from '@/components/site/SignedOutOnly'
 export const metadata: Metadata = {
   title: 'The library: free AI lessons in plain English · ET AI Academy',
   description:
-    'Every ET AI Academy lesson in one place: AI basics, tools, business, relationships, manufacturing and health, each explained like you’re five.',
+    'Every ET AI Academy lesson in one place: AI basics, tools, business, relationships and health, each explained like you’re five.',
   alternates: { canonical: '/guides' },
 }
 
@@ -37,13 +38,17 @@ export default async function AcademyPage({ searchParams }: PageProps) {
       (t.key !== 'podcast' || isPodcastEnabled()),
   )
   const initialCategory =
-    searchParams.category && isPublicCategory(searchParams.category)
+    searchParams.category && searchParams.category !== 'manufacturing' && isPublicCategory(searchParams.category)
       ? searchParams.category
       : undefined
 
   const guides = await fetchPublishedGuides()
   // Guides in a hidden (confidential) category are never listed.
-  const light: LightGuide[] = guides.filter((g) => isPublicCategory(g.category)).map((g) => ({
+  // Factory lessons belong to Intellitronics and are not listed here either.
+  const light: LightGuide[] = guides.flatMap((g) => {
+    const shelf = shelfFor(g)
+    return shelf && isPublicCategory(shelf) ? [{ ...g, category: shelf }] : []
+  }).map((g) => ({
     id: g.id,
     title: g.title,
     tagline: g.tagline,
@@ -81,6 +86,16 @@ export default async function AcademyPage({ searchParams }: PageProps) {
       <div className="mt-12">
         <GuidesBrowser guides={light} initialCategory={initialCategory} />
       </div>
+
+      <p className="mt-16 text-lg text-ea-body">
+        Work with machines, or train a crew?{' '}
+        <a
+          href={INTELLITRONICS_URL}
+          className="inline-flex min-h-[48px] items-center font-bold text-white underline decoration-ea-gold decoration-2 underline-offset-4"
+        >
+          Go to Intellitronics Academy
+        </a>
+      </p>
 
       {/* One quiet next step, for visitors who are not signed in */}
       <SignedOutOnly>
