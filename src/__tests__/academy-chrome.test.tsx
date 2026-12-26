@@ -231,9 +231,11 @@ describe('/ landing', () => {
     expect(html).toMatch(/<a(?=[^>]*href="\/guides")(?=[^>]*bg-ea-cyan)[^>]*>Start reading<\/a>/)
     // v2 (2026-12-02): the secondary hero action scrolls to the audience cards.
     expect(html).toMatch(/<a(?=[^>]*href="#who")(?=[^>]*border-white)[^>]*>Find your path<\/a>/)
-    for (const t of ['AI Basics', 'Tools', 'Business', 'Relationships', 'Manufacturing', 'Health']) {
+    for (const t of ['AI Basics', 'Tools', 'Business', 'Relationships', 'Health']) {
       expect(html).toContain(`>${t}</span>`)
     }
+    expect(html).not.toMatch(/category=manufacturing/)
+    expect(html).toContain('href="https://intellitronics.ai/lessons"')
     expect(html).toContain('Start here')
   })
 

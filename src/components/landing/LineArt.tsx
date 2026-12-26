@@ -80,49 +80,46 @@ export function KidsArt() {
   )
 }
 
-/** A gear, a hard hat, and an arrow climbing: skills going up at work. */
-export function WorkArt() {
+/** Two people at a kitchen table with a tablet between them, and a heart above. */
+export function CouplesArt() {
   return (
-    <Scene label="A machine gear and a hard hat, with an arrow climbing upward">
-      <path d="M61.9 37.7L66.8 39.2L66.8 44.8L61.9 46.3L61.4 47.9L64.5 52L61.2 56.5L56.4 54.8L55 55.8L55.1 60.9L49.8 62.7L46.8 58.5L45.2 58.5L42.2 62.7L36.9 60.9L37 55.8L35.6 54.8L30.8 56.5L27.5 52L30.6 47.9L30.1 46.3L25.2 44.8L25.2 39.2L30.1 37.7L30.6 36.1L27.5 32L30.8 27.5L35.6 29.2L37 28.2L36.9 23.1L42.2 21.3L45.2 25.5L46.8 25.5L49.8 21.3L55.1 23.1L55 28.2L56.4 29.2L61.2 27.5L64.5 32L61.4 36.1Z" />
-      <circle cx="46" cy="42" r="6.5" fill="currentColor" fillOpacity="0.12" />
-      {/* hard hat */}
-      <path d="M83 58a19 19 0 0 1 38 0" />
-      <path d="M78 58h48a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2H78a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2z" />
-      <path d="M97 39.6V50M107 39.6V50" />
-      <path d="M97 39.6a19 19 0 0 1 10 0" />
-      {/* climbing steps and arrow */}
-      <path d="M14 80h24v-5h24v-5h24v-5" opacity="0.55" />
-      <path d="M110 30l16-16" />
-      <path d="M118 14h8v8" />
+    <Scene label="Two people at a table with a tablet between them and a heart above">
+      <circle cx="40" cy="30" r="9" />
+      <path d="M22 64v-6a14 14 0 0 1 14-14h8a14 14 0 0 1 13 9" />
+      <circle cx="104" cy="30" r="9" />
+      <path d="M122 64v-6a14 14 0 0 0-14-14h-8a14 14 0 0 0-13 9" />
+      {/* table */}
+      <path d="M12 66h120M24 66v14M120 66v14" />
+      {/* tablet */}
+      <rect x="59" y="46" width="26" height="18" rx="2" fill="currentColor" fillOpacity="0.12" />
+      <path d="M64 52h16M64 57h10" opacity="0.7" />
+      {/* heart */}
+      <path d="M72 31l-8.6-8.6a5.2 5.2 0 0 1 8.6-5.4 5.2 5.2 0 0 1 8.6 5.4z" fill="currentColor" fillOpacity="0.25" />
     </Scene>
   )
 }
 
-/** A circuit board: a chip, traces, a resistor and an LED glowing. */
-export function ElectronicsArt() {
+/** A phone with everyday jobs around it: mail, a photo, a lock and a checklist. */
+export function EverydayArt() {
   return (
-    <Scene label="A circuit board with a chip, copper traces, a resistor and a glowing LED">
-      <rect x="18" y="12" width="108" height="68" rx="6" opacity="0.55" />
-      {/* chip */}
-      <rect x="58" y="32" width="28" height="28" rx="2.5" fill="currentColor" fillOpacity="0.12" />
-      <circle cx="63.5" cy="37.5" r="1.4" fill="currentColor" />
-      <path d="M54 39h4M54 46h4M54 53h4M86 39h4M86 46h4M86 53h4M65 28v4M72 28v4M79 28v4M65 60v4M72 60v4M79 60v4" />
-      {/* traces */}
-      <path d="M54 39H42l-6-6" />
-      <circle cx="34" cy="31" r="2.6" />
-      <path d="M54 53H42l-6 6" />
-      <circle cx="34" cy="61" r="2.6" />
-      <path d="M72 64v6h18" />
-      <circle cx="93" cy="70" r="2.6" />
-      <path d="M90 46h14" />
-      <path d="M79 28v-4h10" />
-      {/* resistor */}
-      <path d="M26 46h4l2-4 3 8 3-8 3 8 2-4h11" />
-      {/* LED with rays */}
-      <path d="M104 52V40a6 6 0 0 1 12 0v12z" fill="currentColor" fillOpacity="0.25" />
-      <path d="M102 52h16M107 52v8M113 52v6" />
-      <path d="M110 27v-5M119.5 31l3.5-3.5M100.5 31L97 27.5M122 39h4" opacity="0.8" />
+    <Scene label="A phone surrounded by an envelope, a photo, a padlock and a checklist">
+      {/* phone */}
+      <rect x="56" y="8" width="32" height="70" rx="5" />
+      <path d="M68 13h8M67 73h10" opacity="0.7" />
+      <path d="M72 30l2.6 7.4L82 40l-7.4 2.6L72 50l-2.6-7.4L62 40l7.4-2.6z" fill="currentColor" fillOpacity="0.25" />
+      <path d="M63 59h18" opacity="0.7" />
+      {/* mail */}
+      <rect x="12" y="14" width="30" height="20" rx="2" />
+      <path d="M13 16l14 10 14-10" />
+      {/* photo */}
+      <rect x="102" y="14" width="30" height="22" rx="2" />
+      <circle cx="110" cy="21" r="2.4" />
+      <path d="M103 34l9-7 6 4 6-7 7 8" />
+      {/* padlock */}
+      <rect x="17" y="58" width="20" height="16" rx="2.5" fill="currentColor" fillOpacity="0.12" />
+      <path d="M21 58v-4a6 6 0 0 1 12 0v4M27 64.5v3.5" />
+      {/* checklist */}
+      <path d="M104 55l2.5 2.5 4.5-5M104 65l2.5 2.5 4.5-5M116 56h15M116 66h12" />
     </Scene>
   )
 }
@@ -167,21 +164,19 @@ export function RobotIcon() {
   )
 }
 
-export function GearIcon() {
+export function HeartIcon() {
   return (
     <Icon>
-      <path d="M18.8 9.7L21.4 10.4L21.4 13.6L18.8 14.3L18.5 15.2L19.7 17.5L17.5 19.7L15.2 18.5L14.3 18.8L13.6 21.4L10.4 21.4L9.7 18.8L8.8 18.5L6.5 19.7L4.3 17.5L5.5 15.2L5.2 14.3L2.6 13.6L2.6 10.4L5.2 9.7L5.5 8.8L4.3 6.5L6.5 4.3L8.8 5.5L9.7 5.2L10.4 2.6L13.6 2.6L14.3 5.2L15.2 5.5L17.5 4.3L19.7 6.5L18.5 8.8Z" />
-      <circle cx="12" cy="12" r="3" />
+      <path d="M12 20l-7.6-7.6a4.8 4.8 0 0 1 7.6-5.8 4.8 4.8 0 0 1 7.6 5.8z" fill="currentColor" fillOpacity="0.2" />
     </Icon>
   )
 }
 
-export function ChipIcon() {
+export function PhoneIcon() {
   return (
     <Icon>
-      <rect x="6.5" y="6.5" width="11" height="11" rx="1.5" />
-      <rect x="9.5" y="9.5" width="5" height="5" rx="0.5" fill="currentColor" fillOpacity="0.3" />
-      <path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21" />
+      <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
+      <path d="M10.5 18.5h3" />
     </Icon>
   )
 }

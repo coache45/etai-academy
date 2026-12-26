@@ -91,7 +91,7 @@ describe('/ landing v2', () => {
     expect(h).toMatch(/<a(?=[^>]*href="\/guides")(?=[^>]*bg-ea-cyan)(?=[^>]*ea-pulse)[^>]*>Start reading<\/a>/)
     expect(h).toMatch(/<a(?=[^>]*href="#who")[^>]*>Find your path<\/a>/)
     expect(h).toContain('id="who"')
-    expect(h).toContain('For moms building a business, curious kids, workers leveling up')
+    expect(h).toContain('For moms building a business, curious kids, couples, families')
   })
 
   it('shows the four audience cards, each linking to a real guide shelf', () => {
@@ -99,8 +99,8 @@ describe('/ landing v2', () => {
     const expected: Array<[string, string]> = [
       ['Moms building a business', 'business'],
       ['Kids who love cool stuff', 'ai_basics'],
-      ['Workers leveling up', 'manufacturing'],
-      ['Electronics fans', 'tools'],
+      ['Couples and families', 'relationships'],
+      ['Everyday AI users', 'tools'],
     ]
     const cards = h.match(/<a[^>]*data-audience="[^"]+"[\s\S]*?<\/a>/g) ?? []
     expect(cards).toHaveLength(4)

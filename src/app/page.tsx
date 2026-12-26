@@ -5,9 +5,10 @@ import type { ComponentType } from 'react'
 import { buttonVariants } from '@/components/ui/button'
 import HeroOrbit from '@/components/landing/HeroOrbit'
 import RevealOnScroll from '@/components/landing/RevealOnScroll'
-import { BusinessArt, ElectronicsArt, KidsArt, WorkArt } from '@/components/landing/LineArt'
+import { BusinessArt, CouplesArt, EverydayArt, KidsArt } from '@/components/landing/LineArt'
 import { isTutorEnabled } from '@/lib/tutor/flag'
 import { LEARNING_PATHS, stepHref } from '@/lib/paths'
+import { INTELLITRONICS_URL } from '@/lib/guides/shelves'
 import type { PublicGuideCategory } from '@/types/guides'
 
 // Ada's demo only ships when the tutor is on, and then only as a lazy chunk.
@@ -18,8 +19,9 @@ const AdaLandingDemo = dynamic(() => import('@/components/landing/AdaLandingDemo
  * Fibonacci spacing (8/13/21/34/55/89), a phi type scale (16/26/42/68), and a
  * 62/38 hero split. Calm flow, few things per screen:
  * hero → who it's for → start here → pick a topic → free to read → footer.
- * The four audiences come from Ernest's brief: moms building a business, kids,
- * workers leveling up, electronics fans. Each card opens a real guide shelf.
+ * The audiences are the home and small-business side of ET AI (Ernest, 2026-12-26):
+ * business builders, kids, couples and families, everyday users. Plant and trade
+ * topics live at Intellitronics. Each card opens a real guide shelf.
  */
 
 type Audience = {
@@ -48,18 +50,18 @@ const AUDIENCES: Audience[] = [
     Art: KidsArt,
   },
   {
-    key: 'manufacturing',
-    title: 'Workers leveling up',
-    line: 'Learn the AI your job is starting to use, before you’re asked.',
-    cta: 'Show me lessons for work',
-    Art: WorkArt,
+    key: 'relationships',
+    title: 'Couples and families',
+    line: 'Talk, plan and stay close, with AI lending a hand at home.',
+    cta: 'Show me lessons for us',
+    Art: CouplesArt,
   },
   {
     key: 'tools',
-    title: 'Electronics fans',
-    line: 'Circuits, sensors and the AI tools that make your builds smarter.',
-    cta: 'Show me tools and builds',
-    Art: ElectronicsArt,
+    title: 'Everyday AI users',
+    line: 'Email, photos, passwords and plans. Get real help from the apps you use.',
+    cta: 'Show me everyday tools',
+    Art: EverydayArt,
   },
 ]
 
@@ -68,7 +70,6 @@ const TOPICS: Array<{ key: PublicGuideCategory; label: string; line: string }> =
   { key: 'tools', label: 'Tools', line: 'The apps worth knowing, and how to get real work out of them.' },
   { key: 'business', label: 'Business', line: 'Test an idea, find customers and win back hours with AI.' },
   { key: 'relationships', label: 'Relationships', line: 'Talk, listen and connect better, with a little help.' },
-  { key: 'manufacturing', label: 'Manufacturing', line: 'AI on the plant floor, from maintenance to quality.' },
   { key: 'health', label: 'Health', line: 'Sleep, stress and everyday habits, explained without the hype.' },
 ]
 
@@ -99,7 +100,7 @@ export default function AcademyHome() {
               AI, explained like you&apos;re five.
             </h1>
             <p className="mt-fib-21 max-w-[34ch] text-phi-half text-ea-body sm:mt-fib-34 sm:text-phi-1 sm:leading-[1.382]">
-              For moms building a business, curious kids, workers leveling up, and anyone at any level who
+              For moms building a business, curious kids, couples, families, and anyone at any level who
               just wants to understand and learn AI.
             </p>
             <p className="mt-fib-13 text-base font-bold uppercase tracking-[0.2em] text-ea-gold">Bringing AI down to earth</p>
@@ -209,7 +210,7 @@ export default function AcademyHome() {
             Pick a topic
           </h2>
           <p className="mt-fib-13 max-w-xl text-phi-half text-ea-body">
-            Six places to begin. Each one opens its full shelf of lessons.
+            Five places to begin. Each one opens its full shelf of lessons.
           </p>
         </div>
         <ul className="mt-fib-34 grid gap-fib-13 sm:mt-fib-55 sm:grid-cols-2 sm:gap-fib-21 lg:grid-cols-3">
@@ -224,6 +225,17 @@ export default function AcademyHome() {
               </Link>
             </li>
           ))}
+          <li data-reveal style={{ transitionDelay: `${STAGGER[TOPICS.length % 3]}ms` }}>
+            <a
+              href={INTELLITRONICS_URL}
+              className="ea-card ea-lift flex h-full flex-col justify-between p-fib-21 sm:min-h-[178px] sm:p-fib-34"
+            >
+              <span className="ea-heading text-phi-1 text-ea-gold">Work with machines?</span>
+              <span className="mt-fib-8 text-phi-0 text-ea-body sm:mt-fib-21">
+                Plant, maintenance and quality lessons are at Intellitronics Academy, our school for work.
+              </span>
+            </a>
+          </li>
         </ul>
       </section>
 
