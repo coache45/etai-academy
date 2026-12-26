@@ -14,7 +14,7 @@ declare global {
 }
 
 export function EmailCapture({ config }: Props) {
-  const { mailerLiteAccountId, mailerLiteFormId, releaseDay } = config;
+  const { mailerLiteAccountId, mailerLiteFormId } = config;
 
   useEffect(() => {
     if (!mailerLiteAccountId) return;
@@ -33,7 +33,7 @@ export function EmailCapture({ config }: Props) {
   if (!mailerLiteAccountId || !mailerLiteFormId) {
     return (
       <p className="text-sm text-[#ECE2C8]/50">
-        Email signup opens with Episode 1 on {releaseDay}.
+        Email signup is not open yet.
       </p>
     );
   }
