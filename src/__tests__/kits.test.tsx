@@ -41,6 +41,7 @@ vi.mock('@/lib/supabase/server', () => ({
 import { GET } from '@/app/api/kits/[slug]/[file]/route'
 import { GET as getAccess } from '@/app/api/kits/access/route'
 import KitsPage from '@/app/kits/page'
+import KitTermsPage from '@/app/kits/terms/page'
 import TrustPage from '@/app/trust/page'
 import SiteHeader from '@/components/site/SiteHeader'
 import { buyUrl } from '@/lib/kits'
@@ -110,6 +111,35 @@ describe('who can see the shop', () => {
   })
 })
 
+describe('license and refunds', () => {
+  const terms = async () => renderToStaticMarkup(await KitTermsPage())
+
+  it.each([
+    ['', ADMIN],
+    ['test', OTHER],
+    ['test', null],
+  ])('is a 404 in mode "%s" for %j', async (mode, id) => {
+    vi.stubEnv('KITS_MODE', mode)
+    as(id)
+    await expect(terms()).rejects.toThrow('NEXT_NOT_FOUND')
+  })
+
+  it('says it is a draft, and the shop links to it', async () => {
+    as(ADMIN)
+    expect(await terms()).toContain('not approved or in use yet')
+    expect(await page()).toContain('href="/kits/terms"')
+  })
+
+  it('shows no Buy button in live mode until the words are approved', async () => {
+    vi.stubEnv('KITS_MODE', 'live')
+    h.db.kits = [kit('two', { cleared_for_sale: true, payment_link_url: LIVE_LINK })]
+    as(OTHER)
+    const html = await page()
+    expect(html).toContain('Not ready to buy yet')
+    expect(html).not.toContain('buy.stripe.com')
+  })
+})
+
 describe('menu link', () => {
   const access = async () => (await getAccess()).json()
 
@@ -137,13 +167,13 @@ describe('trust page', () => {
     vi.stubEnv('KITS_MODE', mode)
     const html = renderToStaticMarkup(<TrustPage />)
     expect(html).toContain('That is it.')
-    expect(html).not.toMatch(/kit/i)
+    expect(html).not.toMatch(/\bkit|shop|if you buy/i)
   })
 
   it('says what a purchase stores once the shop is live', () => {
     vi.stubEnv('KITS_MODE', 'live')
     const html = renderToStaticMarkup(<TrustPage />)
-    expect(html).toContain('If you buy a kit')
+    expect(html).toContain('If you buy a download')
     expect(html).not.toContain('That is it.')
   })
 })

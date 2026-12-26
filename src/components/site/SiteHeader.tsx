@@ -7,7 +7,7 @@ import { getKitsMode } from '@/lib/kits'
 /**
  * The one Academy header (2026-12-02), used on every public page via the root
  * layout. Three choices only: Guides, Learning Paths, Sign in / My progress.
- * Trainer Kits joins them when the kit shop is open to the viewer (src/lib/kits.ts).
+ * Shop joins them when the kit shop is open to the viewer (src/lib/kits.ts).
  * Explore and The O-Spot are parked (src/lib/flags.ts) and never linked here.
  * On phones the nav links drop to their own full-width row so every tap
  * target stays at least 48px tall.

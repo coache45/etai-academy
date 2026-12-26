@@ -19,7 +19,7 @@ export async function GET(_req: Request, { params }: { params: { slug: string; f
   try {
     const owned = await fetchOwnedSlugs(mode, user.id)
     if (!owned.has(params.slug)) {
-      return NextResponse.json({ error: 'You have not bought this kit.' }, { status: 403 })
+      return NextResponse.json({ error: 'You have not bought this download.' }, { status: 403 })
     }
 
     const kit = (await fetchKits()).find((k) => k.slug === params.slug)

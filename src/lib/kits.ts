@@ -11,6 +11,12 @@
 import { parseAdminIds } from '@/lib/auth/require-admin'
 import { createServiceClient } from '@/lib/supabase/server'
 
+/**
+ * The license and refund words on /kits/terms are a draft. Until a person approves
+ * them and this is true, live mode shows no Buy button.
+ */
+export const TERMS_APPROVED: boolean = false
+
 export type KitsMode = 'off' | 'test' | 'live'
 
 export type KitFile = { key: string; label: string; path: string }
