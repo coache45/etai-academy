@@ -14,7 +14,9 @@ export const PODCAST_CONFIG = {
 
   // Listen / watch URLs
   spotifyShowUrl: "https://open.spotify.com/show/2P0DVti3N9zzZve7uVPvCc",
-  youtubeChannelUrl: "https://www.youtube.com/@theospotpodcast",
+  // The channel is https://www.youtube.com/@theospotpodcast. It has no videos yet;
+  // put the URL back when the first one is up and every YouTube link returns.
+  youtubeChannelUrl: "",
   applePodcastsUrl: "", // TODO: fill after Apple submission (post-Ep1)
 
   // RSS — Spotify gates this until Ep1 is published
@@ -30,10 +32,6 @@ export const PODCAST_CONFIG = {
   mailerLiteFormAction: "", // not needed for JS Universal embed
   mailerLiteAccountId: "2186485",
   mailerLiteFormId: "pk05YK",
-
-  // Release cadence
-  releaseDay: "Tuesday",
-  releaseTime: "7:00 AM ET",
 
   // Static fallback while RSS is gated
   fallbackEpisode: {

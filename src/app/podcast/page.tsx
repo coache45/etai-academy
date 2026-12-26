@@ -20,7 +20,7 @@ import { Hosts } from "@/components/podcast/Hosts";
 export const metadata: Metadata = {
   title: "The O-Spot — A Podcast by ET AI",
   description:
-    "AI, life, and love — brought down to earth. Hosted by Ernest and Tanja Owens. New episodes every Tuesday.",
+    "AI, life, and love — brought down to earth. Hosted by Ernest and Tanja Owens.",
   openGraph: {
     title: "The O-Spot",
     description: "AI, life, and love — brought down to earth.",
@@ -67,7 +67,7 @@ export default async function PodcastPage() {
           Get every episode in your inbox
         </h2>
         <p className="mb-8 text-[#ECE2C8]/70">
-          New episodes every {PODCAST_CONFIG.releaseDay} morning. No spam, ever.
+          Sign up to hear when a new episode lands. No spam, ever.
         </p>
         <EmailCapture config={PODCAST_CONFIG} />
       </section>

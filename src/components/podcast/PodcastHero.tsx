@@ -27,7 +27,7 @@ export function PodcastHero({ config }: Props) {
           {config.tagline}
         </p>
         <p className="mb-10 text-sm uppercase tracking-widest text-[#ECE2C8]/60">
-          New episodes {config.releaseDay}s · Hosted by {config.hosts}
+          Hosted by {config.hosts}
         </p>
 
         <div className="flex flex-col gap-3 sm:flex-row">
