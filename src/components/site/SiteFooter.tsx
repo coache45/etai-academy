@@ -1,6 +1,13 @@
 import Link from 'next/link'
 import PoweredByBadge from '@/components/brand/PoweredByBadge'
 
+/** ET AI's own accounts. The podcast's accounts live in src/lib/podcast/config.ts. */
+const SOCIAL_LINKS = [
+  { name: 'TikTok', href: 'https://www.tiktok.com/@etaiworld.ai' },
+  { name: 'Instagram', href: 'https://www.instagram.com/etaiworld.ai/' },
+  { name: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61597207954649' },
+]
+
 /** The one Academy footer (2026-12-02): tagline, the way back to etaiworld.ai, Trust, the badge. */
 export default function SiteFooter() {
   return (
@@ -9,6 +16,19 @@ export default function SiteFooter() {
         <div>
           <p className="ea-heading text-3xl text-white sm:text-4xl">Bringing AI Down to Earth</p>
           <p className="mt-3 text-base text-ea-muted">The AI Academy by ET AI. Lessons are free while in beta.</p>
+          <nav aria-label="Follow ET AI" className="mt-4 flex flex-wrap items-center gap-x-6">
+            {SOCIAL_LINKS.map(({ name, href }) => (
+              <a
+                key={name}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[48px] items-center text-base font-bold text-white/80 underline-offset-4 hover:text-white hover:underline"
+              >
+                {name}
+              </a>
+            ))}
+          </nav>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <a

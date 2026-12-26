@@ -89,6 +89,9 @@ describe.each(routes)('%s chrome', (_route, renderRoute) => {
     expect(html).toContain('Bringing AI Down to Earth')
     expect(html).toContain('href="https://www.etaiworld.ai"')
     expect(html).toContain('href="/trust"')
+    expect(html).toContain('href="https://www.tiktok.com/@etaiworld.ai"')
+    expect(html).toContain('href="https://www.instagram.com/etaiworld.ai/"')
+    expect(html).toContain('href="https://www.facebook.com/profile.php?id=61597207954649"')
   })
 
   it('uses the shared header: Guides and Learning Paths, big tap targets', async () => {
