@@ -5,6 +5,7 @@ import { getKitsMode } from '@/lib/kits'
 export const metadata = {
   title: 'Trust & Privacy — ET AI Academy',
   description: 'How the ET AI Academy handles your data, security, and what beta means.',
+  alternates: { canonical: '/trust' },
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {

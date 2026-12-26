@@ -26,6 +26,7 @@ const publicPaths = [
   '/share',
   '/cert',
   '/paths',
+  '/opengraph-image', // link-preview picture for the whole site
   '/kits', // 404s itself unless KITS_MODE allows the visitor
 ]
 

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { fetchPublishedGuides } from '@/lib/guides/queries'
 import GuidesBrowser, { type LightGuide } from '@/components/guides/GuidesBrowser'
@@ -6,6 +7,13 @@ import { isTutorEnabled } from '@/lib/tutor/flag'
 import { isExploreEnabled, isPodcastEnabled } from '@/lib/flags'
 import { buttonVariants } from '@/components/ui/button'
 import SignedOutOnly from '@/components/site/SignedOutOnly'
+
+export const metadata: Metadata = {
+  title: 'The library: free AI lessons in plain English · ET AI Academy',
+  description:
+    'Every ET AI Academy lesson in one place: AI basics, tools, business, relationships, manufacturing and health, each explained like you’re five.',
+  alternates: { canonical: '/guides' },
+}
 
 interface PageProps {
   searchParams: { category?: string; tab?: string }

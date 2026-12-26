@@ -3,9 +3,11 @@ import { Toaster } from 'sonner'
 import SiteHeader from '@/components/site/SiteHeader'
 import SiteFooter from '@/components/site/SiteFooter'
 import VisitCounter from '@/components/site/VisitCounter'
+import { SITE_NAME, SITE_URL } from '@/lib/seo'
 import './globals.css'
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: 'ET AI Academy — Bringing AI Down to Earth',
   description: 'Free, plain-English lessons on how AI works and how to use it. Explained like you’re five.',
   keywords: ['AI', 'learning', 'ELI5', 'ET AI', 'Academy'],
@@ -14,7 +16,9 @@ export const metadata: Metadata = {
     title: 'ET AI Academy',
     description: 'Bringing AI Down to Earth — one lesson at a time.',
     type: 'website',
+    siteName: SITE_NAME,
   },
+  twitter: { card: 'summary_large_image' },
 }
 
 export const viewport: Viewport = {

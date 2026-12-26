@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { fetchGuideBySlug } from '@/lib/guides/queries'
@@ -6,6 +7,7 @@ import type { GuideChapter } from '@/types/guides'
 import { MarkComplete } from '@/components/MarkComplete'
 import { buttonVariants } from '@/components/ui/button'
 import { nextStepAfterGuide } from '@/lib/paths'
+import { guideMetadata } from '@/lib/seo'
 
 interface PageProps {
   params: { slug: string }
@@ -59,6 +61,10 @@ function Chapter({ chapter, index }: { chapter: GuideChapter; index: number }) {
       )}
     </section>
   )
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  return guideMetadata(await fetchGuideBySlug(params.slug))
 }
 
 export default async function GuideViewerPage({ params }: PageProps) {

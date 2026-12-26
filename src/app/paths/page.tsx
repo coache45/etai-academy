@@ -11,6 +11,7 @@ export const dynamic = 'force-dynamic'
 export const metadata = {
   title: 'Learning Paths · ET AI Academy',
   description: 'Curated journeys through the Academy — from AI Foundations to building your business, one plain-English lesson at a time.',
+  alternates: { canonical: '/paths' },
 }
 
 export default async function PathsPage() {

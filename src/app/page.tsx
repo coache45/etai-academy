@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import type { ComponentType } from 'react'
@@ -77,6 +78,8 @@ const STAGGER = [0, 89, 144, 233]
 const START_PATH = LEARNING_PATHS[0] // AI Foundations
 
 const section = 'mx-auto max-w-6xl px-fib-21 sm:px-fib-34'
+
+export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 export default function AcademyHome() {
   const tutorEnabled = isTutorEnabled()
