@@ -24,6 +24,21 @@ export async function fetchPublishedGuides(category?: GuideCategory): Promise<EL
   return data as unknown as ELI5Guide[]
 }
 
+/**
+ * Published lessons for the sitemap. Throws on a database error, so crawlers
+ * retry later instead of reading a sitemap with every lesson missing.
+ */
+export async function fetchSitemapGuides(): Promise<Array<Pick<ELI5Guide, 'slug' | 'category' | 'updated_at'>>> {
+  const { data, error } = await createAdminClient()
+    .from('eli5_guides')
+    .select('slug, category, updated_at')
+    .eq('is_published', true)
+    .order('slug')
+
+  if (error || !data) throw new Error('Could not read the lesson list for the sitemap')
+  return data as unknown as Array<Pick<ELI5Guide, 'slug' | 'category' | 'updated_at'>>
+}
+
 export async function fetchAllGuides(): Promise<ELI5Guide[]> {
   const supabase = createAdminClient()
 
