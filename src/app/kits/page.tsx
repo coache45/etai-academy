@@ -1,14 +1,14 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { buttonVariants } from '@/components/ui/button'
-import { buyUrl, canSeeKits, fetchKits, fetchOwnedSlugs, getKitsMode } from '@/lib/kits'
+import { buyUrl, canSeeKits, fetchKits, fetchOwnedSlugs, getKitsMode, TERMS_APPROVED } from '@/lib/kits'
 import { createClient } from '@/lib/supabase/server'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'Trainer kits — ET AI Academy',
-  description: 'Print it, teach it, done in 30 minutes.',
+  title: 'Shop — ET AI Academy',
+  description: 'Things to download, print and use, at home or at work.',
 }
 
 const dollars = (cents: number) =>
@@ -27,14 +27,15 @@ export default async function KitsPage({ searchParams }: { searchParams: { paid?
   } = await createClient().auth.getUser()
   if (!canSeeKits(mode, user?.id)) notFound()
 
+  const canBuy = mode === 'test' || TERMS_APPROVED
   const owned = user ? await fetchOwnedSlugs(mode, user.id) : new Set<string>()
   const kits = (await fetchKits()).filter((k) => mode === 'test' || k.clearedForSale || owned.has(k.slug))
 
   return (
     <main className="mx-auto max-w-6xl px-5 pb-8 pt-16 sm:px-8 sm:pt-24">
-      <h1 className="ea-display text-5xl text-white sm:text-7xl">Trainer kits</h1>
+      <h1 className="ea-display text-5xl text-white sm:text-7xl">Shop</h1>
       <p className="mt-5 max-w-xl text-xl leading-relaxed text-ea-body">
-        Print it, teach it, done in 30 minutes.
+        Things to download, print and use, at home or at work.
       </p>
 
       {mode === 'test' && (
@@ -49,11 +50,11 @@ export default async function KitsPage({ searchParams }: { searchParams: { paid?
         </p>
       )}
 
-      {kits.length === 0 && <p className="mt-12 text-lg text-ea-body">No kits yet. Check back soon.</p>}
+      {kits.length === 0 && <p className="mt-12 text-lg text-ea-body">Nothing here yet. Check back soon.</p>}
 
       <ul className="mt-12 grid gap-6 md:grid-cols-2">
         {kits.map((kit) => {
-          const buy = user ? buyUrl(mode, kit.paymentLinkUrl, user.id) : null
+          const buy = user && canBuy ? buyUrl(mode, kit.paymentLinkUrl, user.id) : null
           return (
             <li key={kit.slug} className="ea-card flex flex-col p-8">
               <h2 className="ea-heading text-2xl text-white">{kit.title}</h2>
@@ -79,11 +80,17 @@ export default async function KitsPage({ searchParams }: { searchParams: { paid?
                     </Link>
                   ) : buy ? (
                     <a href={buy} className={buttonVariants({ size: 'lg' })}>
-                      Buy this kit
+                      Buy now
                     </a>
                   ) : (
                     <span className="text-lg text-ea-muted">Not ready to buy yet</span>
                   )}
+                  <p className="w-full text-base text-ea-muted">
+                    A download, not a mailed item. Buyers must be 18 or older.{' '}
+                    <Link href="/kits/terms" className="font-bold text-white underline underline-offset-4">
+                      License and refunds
+                    </Link>
+                  </p>
                 </div>
               )}
             </li>

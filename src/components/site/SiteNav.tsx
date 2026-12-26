@@ -10,7 +10,7 @@ const LINKS = [
   { href: '/guides', label: 'Guides' },
   { href: '/paths', label: 'Learning Paths' },
 ] as const
-const KITS_LINK = { href: '/kits', label: 'Trainer Kits' } as const
+const KITS_LINK = { href: '/kits', label: 'Shop' } as const
 
 /**
  * Whether to link the kit shop. Live: everyone. Test: only admins, so ask the

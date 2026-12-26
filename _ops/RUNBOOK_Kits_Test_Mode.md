@@ -13,7 +13,7 @@ Kit names, prices, links and files live in the database and private storage, nev
 6. **Vercel.** `KITS_MODE=test`, `ADMIN_USER_IDS` holds your user id. Redeploy.
 
 ## Test
-1. Signed out, `/kits` is a 404. Signed in as an admin, the kits show and "Trainer Kits" is in the menu. Nobody else sees that link in test mode.
+1. Signed out, `/kits` is a 404. Signed in as an admin, the kits show and "Shop" is in the menu. Nobody else sees that link in test mode.
 2. Buy one with card `4242 4242 4242 4242`. Refresh: download buttons appear and the files open.
 3. Refund it in full in Stripe. The buttons go away.
 
@@ -21,7 +21,7 @@ Kit names, prices, links and files live in the database and private storage, nev
 - Safety text approved, then `cleared_for_sale = true` on that kit. Live mode lists nothing else.
 - Live payment links, live webhook secret. A test link never shows in live mode, and a live link never shows in test mode.
 - `/trust` adds what is stored about a purchase by itself once `KITS_MODE=live` is built. Read that page after the redeploy.
-- The license and refund terms are approved and linked beside the Buy button.
+- The license and refund words on `/kits/terms` are approved, then `TERMS_APPROVED = true` in `src/lib/kits.ts`. Until then live mode shows no Buy button.
 
 ## Roll back
 Remove `KITS_MODE` and redeploy: the shop is a 404 again. Nothing else needs undoing.

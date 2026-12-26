@@ -18,7 +18,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default function TrustPage() {
-  // The paid-kit wording appears only once kits are really on sale.
+  // The paid-kit wording appears only once the shop is really open.
   const selling = getKitsMode() === 'live'
 
   return (
@@ -31,7 +31,7 @@ export default function TrustPage() {
         <p className="text-base font-bold text-ea-cyan">Beta</p>
         <p className="mt-2 text-lg leading-relaxed text-white">
           The Academy is in beta and its <strong>lessons are free</strong>.{' '}
-          {selling && 'Trainer kits are sold separately, and you see the price before you pay. '}
+          {selling && 'Shop downloads are sold separately, and you see the price before you pay. '}
           Things will keep improving. Thank you for being early.
         </p>
       </div>
@@ -42,8 +42,8 @@ export default function TrustPage() {
       </Section>
 
       {selling && (
-        <Section title="If you buy a kit">
-          We keep which kit your account bought, the email you paid with, the date, the payment&apos;s reference
+        <Section title="If you buy a download">
+          We keep which download your account bought, the email you paid with, the date, the payment&apos;s reference
           number, and whether it was refunded. That is how your download buttons work. Our payment company, Stripe, takes the
           payment. We never see or keep your full card number.
         </Section>
