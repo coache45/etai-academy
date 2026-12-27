@@ -5,7 +5,7 @@ vi.mock('@/lib/guides/queries', () => ({ fetchSitemapGuides: () => fetchSitemapG
 
 import robots from '@/app/robots'
 import sitemap from '@/app/sitemap'
-import { guideDescription, guideMetadata } from '@/lib/seo'
+import { guideDescription, guideMetadata, libraryMetadata } from '@/lib/seo'
 
 const guide = {
   title: 'Why AI Hallucinates',
@@ -34,6 +34,27 @@ describe('lesson search details', () => {
     'keeps missing, unpublished and hidden lessons out of search and names nothing',
     (g) => {
       expect(guideMetadata(g)).toEqual({ robots: { index: false } })
+    },
+  )
+})
+
+describe('library and topic shelves', () => {
+  const topics = ['ai_basics', 'tools', 'business', 'relationships', 'health']
+
+  it.each(topics)('%s is its own page for search', (key) => {
+    expect(libraryMetadata(key).alternates?.canonical).toBe(`/guides?category=${key}`)
+  })
+
+  it('gives every shelf and the library a different title and description', () => {
+    const all = [undefined, ...topics].map((k) => libraryMetadata(k))
+    expect(new Set(all.map((m) => m.title)).size).toBe(6)
+    expect(new Set(all.map((m) => m.description)).size).toBe(6)
+  })
+
+  it.each([undefined, 'sleep', 'manufacturing', 'guardian', 'nope', 'toString', ['tools', 'health']])(
+    'treats %s as the library page',
+    (key) => {
+      expect(libraryMetadata(key).alternates?.canonical).toBe('/guides')
     },
   )
 })

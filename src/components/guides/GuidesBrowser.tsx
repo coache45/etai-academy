@@ -10,7 +10,8 @@ import type { GuideCategory, GuideDifficulty, PublicGuideCategory } from '@/type
  * counts, and (in "All" view) guides organized into category sections instead
  * of one undifferentiated wall of cards. 132 lightweight rows — trivial to
  * filter in memory. 2026-12-02: each section previews 6 cards with a "See all"
- * button, so a first visit is not a wall of 130 cards.
+ * link, so a first visit is not a wall of 130 cards. It is a real link because
+ * search engines follow links, not buttons.
  */
 
 export type LightGuide = {
@@ -182,9 +183,12 @@ export default function GuidesBrowser({
                       {cfg.label}
                     </h2>
                     {items.length > SECTION_PREVIEW_PHONE && (
-                      <button
-                        type="button"
-                        onClick={() => {
+                      <Link
+                        href={`/guides?category=${key}`}
+                        onClick={(e) => {
+                          // A new-tab click leaves this page as it is. Otherwise show the
+                          // shelf now, even when the address already names this topic.
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
                           setCategory(key)
                           window.scrollTo({ top: 0, behavior: 'smooth' })
                         }}
@@ -193,7 +197,8 @@ export default function GuidesBrowser({
                         } min-h-[48px] items-center rounded-full border-2 border-white px-6 text-base font-bold text-white transition-colors hover:bg-white hover:text-black`}
                       >
                         See all {items.length}
-                      </button>
+                        <span className="sr-only"> {cfg.label} lessons</span>
+                      </Link>
                     )}
                   </div>
                   <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
