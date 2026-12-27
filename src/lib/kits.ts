@@ -44,6 +44,29 @@ export function canSeeKits(mode: KitsMode, userId: string | undefined): boolean 
   return false
 }
 
+const LAB_FILE_TYPES: Record<string, string> = {
+  html: 'text/html; charset=utf-8',
+  js: 'text/javascript; charset=utf-8',
+  css: 'text/css; charset=utf-8',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  mp3: 'audio/mpeg',
+}
+
+/** The content type of a lab file, or null when the address is not a plain lab file name. */
+export function labFileType(slug: string, file: string): string | null {
+  if (!/^[a-z0-9-]+$/.test(slug)) return null
+  const ext = /^[a-z0-9-]+\.([a-z0-9]+)$/.exec(file)?.[1]
+  return (ext && LAB_FILE_TYPES[ext]) || null
+}
+
+/** Where a kit button goes: a lab opens in the browser, anything else downloads. */
+export function fileHref(slug: string, file: KitFile): string {
+  return file.path === `${slug}/lab/index.html`
+    ? `/api/labs/${slug}/index.html`
+    : `/api/kits/${slug}/${file.key}`
+}
+
 /** The buy link for this buyer, or null when the link does not belong to the current mode. */
 export function buyUrl(mode: KitsMode, link: string | null, userId: string): string | null {
   if (mode === 'off' || !link?.startsWith('https://buy.stripe.com/')) return null

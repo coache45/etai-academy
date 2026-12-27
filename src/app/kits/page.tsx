@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { buttonVariants } from '@/components/ui/button'
-import { buyUrl, canSeeKits, fetchKits, fetchOwnedSlugs, getKitsMode, TERMS_APPROVED } from '@/lib/kits'
+import { buyUrl, canSeeKits, fetchKits, fetchOwnedSlugs, fileHref, getKitsMode, TERMS_APPROVED } from '@/lib/kits'
 import { createClient } from '@/lib/supabase/server'
 
 export const dynamic = 'force-dynamic'
@@ -64,7 +64,7 @@ export default async function KitsPage({ searchParams }: { searchParams: { paid?
                   {kit.files.map((f) => (
                     <a
                       key={f.key}
-                      href={`/api/kits/${kit.slug}/${f.key}`}
+                      href={fileHref(kit.slug, f)}
                       className={buttonVariants({ variant: 'outline' })}
                     >
                       {f.label}
