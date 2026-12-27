@@ -5,19 +5,17 @@ import GuidesBrowser, { type LightGuide } from '@/components/guides/GuidesBrowse
 import { isPublicCategory } from '@/types/guides'
 import { INTELLITRONICS_URL, shelfFor } from '@/lib/guides/shelves'
 import { isTutorEnabled } from '@/lib/tutor/flag'
+import { libraryMetadata } from '@/lib/seo'
 import { isExploreEnabled, isPodcastEnabled } from '@/lib/flags'
 import { buttonVariants } from '@/components/ui/button'
 import SignedOutOnly from '@/components/site/SignedOutOnly'
 
-export const metadata: Metadata = {
-  title: 'The library: free AI lessons in plain English · ET AI Academy',
-  description:
-    'Every ET AI Academy lesson in one place: AI basics, tools, business, relationships and health, each explained like you’re five.',
-  alternates: { canonical: '/guides' },
-}
-
 interface PageProps {
   searchParams: { category?: string; tab?: string }
+}
+
+export function generateMetadata({ searchParams }: PageProps): Metadata {
+  return libraryMetadata(searchParams.category)
 }
 
 // Library surfaces. Explore and The O-Spot are parked behind flags (2026-12-02):
@@ -84,7 +82,8 @@ export default async function AcademyPage({ searchParams }: PageProps) {
       )}
 
       <div className="mt-12">
-        <GuidesBrowser guides={light} initialCategory={initialCategory} />
+        {/* The key makes Back and Forward show the shelf the address names. */}
+        <GuidesBrowser key={initialCategory ?? 'all'} guides={light} initialCategory={initialCategory} />
       </div>
 
       <p className="mt-16 text-lg text-ea-body">
