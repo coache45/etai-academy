@@ -10,6 +10,7 @@ type Row = Record<string, unknown>
 const h = vi.hoisted(() => ({
   getUser: vi.fn(),
   sign: vi.fn(),
+  fetchFile: vi.fn(),
   db: {} as Record<string, Record<string, unknown>[]>,
 }))
 
@@ -34,11 +35,17 @@ vi.mock('@/lib/supabase/server', () => ({
       }
       return q
     },
-    storage: { from: (bucket: string) => ({ createSignedUrl: (...a: unknown[]) => h.sign(bucket, ...a) }) },
+    storage: {
+      from: (bucket: string) => ({
+        createSignedUrl: (...a: unknown[]) => h.sign(bucket, ...a),
+        download: (path: string) => h.fetchFile(bucket, path),
+      }),
+    },
   }),
 }))
 
 import { GET } from '@/app/api/kits/[slug]/[file]/route'
+import { GET as openLab } from '@/app/api/labs/[slug]/[file]/route'
 import { GET as getAccess } from '@/app/api/kits/access/route'
 import KitsPage from '@/app/kits/page'
 import KitTermsPage from '@/app/kits/terms/page'
@@ -232,5 +239,77 @@ describe('downloads', () => {
     as(ADMIN)
     h.db.kit_purchases = [purchase(ADMIN)]
     expect((await download('one', '../two/guide')).status).toBe(404)
+  })
+})
+
+describe('playing a paid lab', () => {
+  const open = (file = 'index.html', slug = 'one') =>
+    openLab(new Request('http://localhost/x'), { params: { slug, file } })
+
+  beforeEach(() => {
+    vi.stubEnv('KITS_MODE', 'live')
+    h.fetchFile.mockResolvedValue({ data: new Blob(['LAB CODE']), error: null })
+  })
+
+  it('gives a buyer the page and its scripts, never cached', async () => {
+    as(OTHER)
+    h.db.kit_purchases = [purchase(OTHER, { livemode: true })]
+    for (const [file, type] of [
+      ['index.html', 'text/html'],
+      ['game.js', 'text/javascript'],
+    ]) {
+      const res = await open(file)
+      expect(res.status).toBe(200)
+      expect(res.headers.get('content-type')).toContain(type)
+      expect(res.headers.get('cache-control')).toBe('private, no-store')
+      expect(await res.text()).toBe('LAB CODE')
+      expect(h.fetchFile).toHaveBeenLastCalledWith('kits', `one/lab/${file}`)
+    }
+  })
+
+  it.each([
+    ['signed out', null, [], 401, '/login'],
+    ['no purchase', OTHER, [], 403, '/kits'],
+    ["someone else's purchase", OTHER, [purchase(ADMIN, { livemode: true })], 403, '/kits'],
+    ['a refund', OTHER, [purchase(OTHER, { livemode: true, refunded_at: '2026-12-27' })], 403, '/kits'],
+    ['a test purchase', OTHER, [purchase(OTHER)], 403, '/kits'],
+    ['another lab', OTHER, [purchase(OTHER, { livemode: true, kit_slug: 'two' })], 403, '/kits'],
+  ])('keeps the lab shut for %s', async (_why, id, purchases, status, goTo) => {
+    as(id)
+    h.db.kit_purchases = purchases
+    expect((await open('game.js')).status).toBe(status)
+    const res = await open()
+    expect(res.status).toBe(303)
+    expect(new URL(res.headers.get('location')!).pathname).toBe(goTo)
+    expect(h.fetchFile).not.toHaveBeenCalled()
+  })
+
+  it.each(['../guide.pdf', '..', 'guide.pdf', 'a/b.js', 'x.html.exe', 'index.HTML'])(
+    'refuses the file name %j even for a buyer',
+    async (file) => {
+      as(OTHER)
+      h.db.kit_purchases = [purchase(OTHER, { livemode: true })]
+      expect((await open(file)).status).toBe(404)
+      expect(h.fetchFile).not.toHaveBeenCalled()
+    }
+  )
+
+  it('is a 404 when the shop is off, and for a non-admin in test mode', async () => {
+    as(OTHER)
+    h.db.kit_purchases = [purchase(OTHER)]
+    vi.stubEnv('KITS_MODE', '')
+    expect((await open()).status).toBe(404)
+    vi.stubEnv('KITS_MODE', 'test')
+    expect((await open()).status).toBe(404)
+    expect(h.fetchFile).not.toHaveBeenCalled()
+  })
+
+  it('links the shelf button to the lab, not to a download', async () => {
+    as(OTHER)
+    h.db.kits = [
+      kit('one', { files: [{ key: 'lab', label: 'Open the lab', path: 'one/lab/index.html' }] }),
+    ]
+    h.db.kit_purchases = [purchase(OTHER, { livemode: true })]
+    expect(await page()).toContain('href="/api/labs/one/index.html"')
   })
 })
