@@ -212,6 +212,7 @@ export type Database = {
         Row: {
           checkout_session_id: string
           created_at: string
+          dispute_event_at: string | null
           disputed_at: string | null
           email: string | null
           kit_slug: string
@@ -223,6 +224,7 @@ export type Database = {
         Insert: {
           checkout_session_id: string
           created_at?: string
+          dispute_event_at?: string | null
           disputed_at?: string | null
           email?: string | null
           kit_slug: string
@@ -234,6 +236,7 @@ export type Database = {
         Update: {
           checkout_session_id?: string
           created_at?: string
+          dispute_event_at?: string | null
           disputed_at?: string | null
           email?: string | null
           kit_slug?: string

@@ -75,8 +75,8 @@ beforeEach(() => {
 })
 
 let n = 0
-function send(type: string, object: Row, { id = `evt_${++n}`, secret = SECRET } = {}) {
-  const body = JSON.stringify({ id, type, data: { object } })
+function send(type: string, object: Row, { id = `evt_${++n}`, secret = SECRET, created = n } = {}) {
+  const body = JSON.stringify({ id, type, created, data: { object } })
   const t = Math.floor(Date.now() / 1000)
   const v1 = createHmac('sha256', secret).update(`${t}.${body}`).digest('hex')
   return handler(
@@ -175,6 +175,16 @@ describe('stripe webhook: kits, when things go wrong', () => {
     await send('charge.dispute.closed', { payment_intent: 'pi_1', status: 'lost' })
     expect(row.disputed_at).toEqual(expect.any(String))
     expect(row.refunded_at).toBeNull()
+  })
+
+  it('ignores an old dispute message that arrives after the win', async () => {
+    const row: Row = { checkout_session_id: 'cs_1', payment_intent_id: 'pi_1', refunded_at: null, disputed_at: null }
+    h.db.kit_purchases = [row]
+    await send('charge.dispute.created', { payment_intent: 'pi_1', status: 'needs_response' }, { created: 100 })
+    await send('charge.dispute.closed', { payment_intent: 'pi_1', status: 'won' }, { created: 200 })
+    await send('charge.dispute.created', { payment_intent: 'pi_1', status: 'needs_response' }, { created: 100 })
+    await send('charge.dispute.updated', { payment_intent: 'pi_1', status: 'under_review' }, { created: 150 })
+    expect(row.disputed_at).toBeNull()
   })
 
   it('leaves the kit open when the bank only asks a question, or the payment is someone else’s', async () => {

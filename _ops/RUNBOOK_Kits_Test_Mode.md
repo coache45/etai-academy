@@ -5,7 +5,7 @@ The shop shelf is built and the lights are off. In test mode only admins can wal
 Kit names, prices, links and files live in the database and private storage, never in this repository, because it is public.
 
 ## Order matters
-1. **Database first.** Run `supabase/migrations/20261224_kits.sql`.
+1. **Database first.** Run `supabase/migrations/20261224_kits.sql`, `20261228_store_readiness.sql` and `20261228_dispute_order.sql`. After the app is live, run `20261228_share_reads.sql`.
 2. **Webhook next.** Deploy `supabase/functions/stripe-webhook` with JWT verification off, as it is today.
 3. **Kits.** Upload the files to the private `kits` bucket and add one row per kit to `public.kits`.
 4. **Stripe, Test mode.** One payment link per kit. After payment, redirect to `https://<site>/kits?paid=1`. Put the link URL (`https://buy.stripe.com/test_...`) in `payment_link_url` and its id (`plink_...`, in the dashboard address bar) in `payment_link_id`.

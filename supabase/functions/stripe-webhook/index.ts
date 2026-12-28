@@ -124,22 +124,35 @@ async function recordKitPurchase(supabase: any, session: AnyObj): Promise<void> 
 
 // Card disputes (chargebacks). A real dispute closes the kit and a won one opens
 // it again. A `warning_*` status is only a question from the bank, so it changes nothing.
+// Stripe can send events late or twice, so anything older than the last one is ignored.
 // deno-lint-ignore no-explicit-any
-async function recordKitDispute(supabase: any, dispute: AnyObj): Promise<void> {
+async function recordKitDispute(supabase: any, dispute: AnyObj, sentAt: string): Promise<void> {
   if (typeof dispute.payment_intent !== 'string' || typeof dispute.status !== 'string') return
   if (dispute.status.startsWith('warning_')) return
-  const update = supabase
+  const { data: purchase, error: findErr } = await supabase
     .from('kit_purchases')
-    .update({ disputed_at: dispute.status === 'won' ? null : new Date().toISOString() })
+    .select('checkout_session_id, dispute_event_at')
     .eq('payment_intent_id', dispute.payment_intent)
-  const { error } = await (dispute.status === 'won' ? update : update.is('disputed_at', null))
+    .maybeSingle()
+  if (findErr) throw findErr
+  if (!purchase) {
+    // Can also be a payment that was not for a kit. Someone has to look.
+    console.error('[stripe-webhook] dispute matches no kit purchase', dispute.payment_intent)
+    return
+  }
+  if (purchase.dispute_event_at && new Date(purchase.dispute_event_at) > new Date(sentAt)) return
+  const { error } = await supabase
+    .from('kit_purchases')
+    .update({ disputed_at: dispute.status === 'won' ? null : sentAt, dispute_event_at: sentAt })
+    .eq('checkout_session_id', purchase.checkout_session_id)
   if (error) throw error
 }
 
 /** Runs a kit event. Returns false when the event is not about a kit payment. */
 // deno-lint-ignore no-explicit-any
-async function handleKitEvent(supabase: any, type: string, obj: AnyObj): Promise<boolean> {
-  switch (type) {
+async function handleKitEvent(supabase: any, event: AnyObj): Promise<boolean> {
+  const obj: AnyObj = event.data?.object ?? {}
+  switch (event.type) {
     case 'checkout.session.completed':
     case 'checkout.session.async_payment_succeeded':
       // A one-time payment must never touch the subscription's customer link.
@@ -150,10 +163,20 @@ async function handleKitEvent(supabase: any, type: string, obj: AnyObj): Promise
     case 'charge.refunded': {
       // `refunded` is true only for a full refund; a partial one keeps the kit.
       if (obj.refunded !== true || typeof obj.payment_intent !== 'string') return true
+      const { data: purchase, error: findErr } = await supabase
+        .from('kit_purchases')
+        .select('checkout_session_id')
+        .eq('payment_intent_id', obj.payment_intent)
+        .maybeSingle()
+      if (findErr) throw findErr
+      if (!purchase) {
+        console.error('[stripe-webhook] refund matches no kit purchase', obj.payment_intent)
+        return true
+      }
       const { error } = await supabase
         .from('kit_purchases')
         .update({ refunded_at: new Date().toISOString() })
-        .eq('payment_intent_id', obj.payment_intent)
+        .eq('checkout_session_id', purchase.checkout_session_id)
         .is('refunded_at', null)
       if (error) throw error
       return true
@@ -162,7 +185,7 @@ async function handleKitEvent(supabase: any, type: string, obj: AnyObj): Promise
     case 'charge.dispute.created':
     case 'charge.dispute.updated':
     case 'charge.dispute.closed':
-      await recordKitDispute(supabase, obj)
+      await recordKitDispute(supabase, obj, new Date(event.created * 1000).toISOString())
       return true
 
     default:
@@ -199,7 +222,7 @@ Deno.serve(async (req: Request) => {
   // Kit events are safe to run twice, so they run before the ledger below. If this
   // function is cut off halfway, Stripe's retry still records what the buyer paid for.
   try {
-    if (await handleKitEvent(supabase, event.type, event.data?.object ?? {})) {
+    if (await handleKitEvent(supabase, event)) {
       await supabase
         .from('stripe_events')
         .upsert({ id: event.id, type: event.type }, { onConflict: 'id', ignoreDuplicates: true })
