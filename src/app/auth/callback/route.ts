@@ -27,8 +27,12 @@ export async function GET(request: NextRequest) {
 
   if (code) {
     const supabase = createClient()
-    const { error } = await supabase.auth.exchangeCodeForSession(code)
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) {
+      // Set by the library when the link came from "Forgot your password?". Missing from its types.
+      if ((data as { redirectType?: string | null }).redirectType === 'recovery') {
+        return NextResponse.redirect(new URL('/reset-password', origin))
+      }
       return NextResponse.redirect(new URL(next, origin))
     }
   }
