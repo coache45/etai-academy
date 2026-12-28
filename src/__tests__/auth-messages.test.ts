@@ -3,6 +3,7 @@ import {
   signupOutcome,
   loginErrorMessage,
   authErrorMessage,
+  resetRequestError,
   INVALID_CREDENTIALS_MESSAGE,
 } from '@/lib/auth/messages'
 
@@ -46,5 +47,15 @@ describe('authErrorMessage', () => {
 
   it('falls back when there is no message', () => {
     expect(authErrorMessage(null, 'Signup failed')).toBe('Signup failed')
+  })
+})
+
+describe('resetRequestError', () => {
+  it('says nothing when the request went through', () => {
+    expect(resetRequestError(null)).toBeNull()
+  })
+
+  it('asks to wait when too many were sent', () => {
+    expect(resetRequestError({ code: 'over_email_send_rate_limit' })).toMatch(/wait/)
   })
 })

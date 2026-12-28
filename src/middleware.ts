@@ -18,6 +18,7 @@ const publicPaths = [
   '/',
   '/login',
   '/signup',
+  '/forgot-password',
   '/onboarding',
   '/guides',
   '/explore',

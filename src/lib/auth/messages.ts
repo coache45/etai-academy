@@ -9,6 +9,13 @@ export const CONFIRM_EMAIL_MESSAGE = 'Check your email to confirm your account'
 export const INVALID_CREDENTIALS_MESSAGE =
   "That email and password don't match. If you signed up with Google, use Continue with Google above."
 
+// The same words for every address, so the page never says who has an account.
+export const RESET_SENT_MESSAGE =
+  'If that email has an account, a link is on its way. Open it on this same device, in this same browser. No email after a few minutes? Check spam.'
+
+export const LINK_FAILED_MESSAGE =
+  'That sign-in did not finish. An emailed link works once, for a short time, and only in the browser where you asked for it. Please try again.'
+
 export type SignupOutcome = 'ok' | 'existing' | 'confirm-email' | 'error'
 
 interface SignupDataLike {
@@ -58,4 +65,13 @@ export function loginErrorMessage(error: unknown): string {
     return INVALID_CREDENTIALS_MESSAGE
   }
   return authErrorMessage(error, 'Login failed')
+}
+
+/** Error text for a password reset request, or null when the page should say the link was sent. */
+export function resetRequestError(error: AuthErrorLike | null | undefined): string | null {
+  if (!error) return null
+  if (error.code === 'over_email_send_rate_limit' || error.code === 'over_request_rate_limit') {
+    return 'Too many requests right now. Please wait a few minutes and try again.'
+  }
+  return 'We could not send that email. Please try again later.'
 }

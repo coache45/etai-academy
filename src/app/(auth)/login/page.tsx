@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
-import { loginErrorMessage } from '@/lib/auth/messages'
+import { LINK_FAILED_MESSAGE, loginErrorMessage } from '@/lib/auth/messages'
 import { AuthShell, GoogleButton, OrDivider } from '@/components/site/AuthShell'
 import InAppBrowserNotice from '@/components/site/InAppBrowserNotice'
 
@@ -17,6 +17,13 @@ export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
+
+  const [linkFailed, setLinkFailed] = useState(false)
+
+  // /auth/callback sends people here when an emailed link or Google sign-in did not work.
+  useEffect(() => {
+    setLinkFailed(new URLSearchParams(window.location.search).has('error'))
+  }, [])
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
@@ -45,6 +52,11 @@ export default function LoginPage() {
   return (
     <AuthShell title="Welcome back." subtitle="Pick up where you left off.">
       <InAppBrowserNotice />
+      {linkFailed && (
+        <p role="alert" className="mb-6 rounded-2xl border border-ea-gold/60 bg-black p-5 text-base text-white">
+          {LINK_FAILED_MESSAGE}
+        </p>
+      )}
       <GoogleButton onClick={handleGoogleLogin} />
 
       <OrDivider label="or use email" />
@@ -73,6 +85,12 @@ export default function LoginPage() {
             placeholder="Your password"
             required
           />
+          <Link
+            href="/forgot-password"
+            className="inline-flex min-h-[48px] items-center text-base text-ea-body underline underline-offset-4 hover:text-white"
+          >
+            Forgot your password?
+          </Link>
         </div>
         <Button type="submit" variant="outline" className="w-full" disabled={loading}>
           {loading ? 'Signing in…' : 'Sign in with email'}
