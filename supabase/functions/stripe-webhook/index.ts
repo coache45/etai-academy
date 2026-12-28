@@ -1,8 +1,8 @@
 // Stripe webhook — the ONE payments integration (P5).
 // Signature-verified (manual HMAC-SHA256 of the Stripe-Signature header, 5-min
-// tolerance), idempotent (stripe_events insert-first ledger), fail-closed when
-// STRIPE_WEBHOOK_SECRET is unset. Writes subscription state + entitlements to
-// profiles and claims Founder slots (first 1000) atomically.
+// tolerance), fail-closed when STRIPE_WEBHOOK_SECRET is unset. The database functions
+// it calls (20261228_payment_order.sql) are safe to run twice and in any order, so a
+// repeated, late or cut-off message still ends in the right state.
 // verify_jwt is disabled for this function: Stripe cannot send a Supabase JWT;
 // authentication IS the signature check below.
 import { createClient } from 'npm:@supabase/supabase-js@2'
@@ -58,13 +58,6 @@ function json(body: unknown, status = 200): Response {
 // deno-lint-ignore no-explicit-any
 type AnyObj = Record<string, any>
 
-function subStatusToProfile(status: string): 'active' | 'past_due' | 'canceled' | 'inactive' {
-  if (status === 'active' || status === 'trialing') return 'active'
-  if (status === 'past_due') return 'past_due'
-  if (status === 'canceled' || status === 'unpaid' || status === 'incomplete_expired') return 'canceled'
-  return 'inactive'
-}
-
 function customerIdOf(obj: AnyObj): string | null {
   const c = obj?.customer
   if (typeof c === 'string') return c
@@ -72,124 +65,100 @@ function customerIdOf(obj: AnyObj): string | null {
   return null
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const iso = (seconds: number): string => new Date(seconds * 1000).toISOString()
 
-// One-time checkout: record a paid kit. The kit is found by the payment link
-// Stripe says was used, never by anything the buyer can type into the URL.
+/** Saves what one Stripe message says. Throws when it could not be saved, so Stripe tries again. */
 // deno-lint-ignore no-explicit-any
-async function recordKitPurchase(supabase: any, session: AnyObj): Promise<void> {
-  // Bank debits and similar complete first and get paid days later; those
-  // arrive again as checkout.session.async_payment_succeeded.
-  if (session.payment_status === 'unpaid') return
-  if (typeof session.payment_link !== 'string') return
-
-  const { data: kit, error: kitErr } = await supabase
-    .from('kits')
-    .select('slug')
-    .eq('payment_link_id', session.payment_link)
-    .maybeSingle()
-  if (kitErr) throw kitErr
-  if (!kit) {
-    // The Stripe account can sell other things too. Not a kit, not ours.
-    console.warn('[stripe-webhook] one-time payment is not for a kit', session.payment_link)
-    return
-  }
-
-  const ref = session.client_reference_id
-  let userId: string | null = null
-  if (typeof ref === 'string' && UUID.test(ref)) {
-    const { data: profile, error } = await supabase
-      .from('profiles')
-      .select('id')
-      .eq('id', ref)
-      .maybeSingle()
-    if (error) throw error
-    userId = profile?.id ?? null
-  }
-  if (!userId) console.error('[stripe-webhook] paid kit has no buyer account', session.id)
-
-  const { error } = await supabase.from('kit_purchases').upsert(
-    {
-      checkout_session_id: session.id,
-      kit_slug: kit.slug,
-      user_id: userId,
-      email: session.customer_details?.email ?? null,
-      payment_intent_id: typeof session.payment_intent === 'string' ? session.payment_intent : null,
-      livemode: session.livemode === true,
-    },
-    { onConflict: 'checkout_session_id', ignoreDuplicates: true }
-  )
-  if (error) throw error
-}
-
-// Card disputes (chargebacks). A real dispute closes the kit and a won one opens
-// it again. A `warning_*` status is only a question from the bank, so it changes nothing.
-// Stripe can send events late or twice, so anything older than the last one is ignored.
-// deno-lint-ignore no-explicit-any
-async function recordKitDispute(supabase: any, dispute: AnyObj, sentAt: string): Promise<void> {
-  if (typeof dispute.payment_intent !== 'string' || typeof dispute.status !== 'string') return
-  if (dispute.status.startsWith('warning_')) return
-  const { data: purchase, error: findErr } = await supabase
-    .from('kit_purchases')
-    .select('checkout_session_id, dispute_event_at')
-    .eq('payment_intent_id', dispute.payment_intent)
-    .maybeSingle()
-  if (findErr) throw findErr
-  if (!purchase) {
-    // Can also be a payment that was not for a kit. Someone has to look.
-    console.error('[stripe-webhook] dispute matches no kit purchase', dispute.payment_intent)
-    return
-  }
-  if (purchase.dispute_event_at && new Date(purchase.dispute_event_at) > new Date(sentAt)) return
-  const { error } = await supabase
-    .from('kit_purchases')
-    .update({ disputed_at: dispute.status === 'won' ? null : sentAt, dispute_event_at: sentAt })
-    .eq('checkout_session_id', purchase.checkout_session_id)
-  if (error) throw error
-}
-
-/** Runs a kit event. Returns false when the event is not about a kit payment. */
-// deno-lint-ignore no-explicit-any
-async function handleKitEvent(supabase: any, event: AnyObj): Promise<boolean> {
+async function handleEvent(supabase: any, event: AnyObj): Promise<void> {
   const obj: AnyObj = event.data?.object ?? {}
+  const call = async (name: string, args: AnyObj) => {
+    const { data, error } = await supabase.rpc(name, args)
+    if (error) throw error
+    return data
+  }
+  const buyer = {
+    p_ref: typeof obj.client_reference_id === 'string' ? obj.client_reference_id : null,
+    p_email: obj.customer_details?.email ?? obj.customer_email ?? null,
+  }
+
   switch (event.type) {
     case 'checkout.session.completed':
-    case 'checkout.session.async_payment_succeeded':
-      // A one-time payment must never touch the subscription's customer link.
-      if (obj.mode !== 'payment') return false
-      await recordKitPurchase(supabase, obj)
-      return true
+    case 'checkout.session.async_payment_succeeded': {
+      if (obj.mode === 'subscription') {
+        const customer = customerIdOf(obj)
+        if (!customer || !(await call('link_stripe_customer', { p_customer: customer, ...buyer }))) {
+          console.error('[stripe-webhook] subscription checkout has no buyer account', obj.id)
+        }
+        return
+      }
+      // Bank debits and similar complete first and get paid days later; those
+      // arrive again as checkout.session.async_payment_succeeded.
+      if (obj.mode !== 'payment' || obj.payment_status === 'unpaid') return
+      // The kit is found by the payment link Stripe says was used, never by
+      // anything the buyer can type into the URL.
+      if (typeof obj.payment_link !== 'string') return
+      const result = await call('record_kit_purchase', {
+        p_session: obj.id,
+        p_link: obj.payment_link,
+        ...buyer,
+        p_intent: typeof obj.payment_intent === 'string' ? obj.payment_intent : null,
+        p_livemode: obj.livemode === true,
+      })
+      if (result === 'not_a_kit') console.warn('[stripe-webhook] one-time payment is not for a kit', obj.payment_link)
+      if (result === 'no_buyer') console.error('[stripe-webhook] paid kit has no buyer account', obj.id)
+      return
+    }
 
     case 'charge.refunded': {
       // `refunded` is true only for a full refund; a partial one keeps the kit.
-      if (obj.refunded !== true || typeof obj.payment_intent !== 'string') return true
-      const { data: purchase, error: findErr } = await supabase
-        .from('kit_purchases')
-        .select('checkout_session_id')
-        .eq('payment_intent_id', obj.payment_intent)
-        .maybeSingle()
-      if (findErr) throw findErr
-      if (!purchase) {
-        console.error('[stripe-webhook] refund matches no kit purchase', obj.payment_intent)
-        return true
-      }
-      const { error } = await supabase
-        .from('kit_purchases')
-        .update({ refunded_at: new Date().toISOString() })
-        .eq('checkout_session_id', purchase.checkout_session_id)
-        .is('refunded_at', null)
-      if (error) throw error
-      return true
+      if (obj.refunded !== true || typeof obj.payment_intent !== 'string') return
+      const matched = await call('record_refund', { p_intent: obj.payment_intent, p_sent_at: iso(event.created) })
+      // Kept in case the purchase is late.
+      if (!matched) console.warn('[stripe-webhook] refund matches no kit purchase yet', obj.payment_intent)
+      return
     }
 
+    // Card disputes (chargebacks). A real dispute closes the kit and a won one opens
+    // it again. A `warning_*` status is only a question from the bank, so it changes nothing.
     case 'charge.dispute.created':
     case 'charge.dispute.updated':
-    case 'charge.dispute.closed':
-      await recordKitDispute(supabase, obj, new Date(event.created * 1000).toISOString())
-      return true
+    case 'charge.dispute.closed': {
+      if (typeof obj.id !== 'string' || typeof obj.payment_intent !== 'string' || typeof obj.status !== 'string') return
+      if (obj.status.startsWith('warning_')) return
+      const matched = await call('record_dispute', {
+        p_id: obj.id,
+        p_intent: obj.payment_intent,
+        p_status: obj.status,
+        p_sent_at: iso(event.created),
+      })
+      if (!matched) console.error('[stripe-webhook] dispute matches no kit purchase', obj.payment_intent)
+      return
+    }
 
-    default:
-      return false
+    // Stripe sends one of these whenever a renewal is paid, fails or is canceled,
+    // so invoice messages are not needed.
+    case 'customer.subscription.created':
+    case 'customer.subscription.updated':
+    case 'customer.subscription.deleted': {
+      const customer = customerIdOf(obj)
+      if (!customer || typeof obj.id !== 'string') return
+      const item = obj.items?.data?.[0]
+      // Newer Stripe versions keep the end date on the item.
+      const end = item?.current_period_end ?? obj.current_period_end
+      const result = await call('record_subscription', {
+        p_id: obj.id,
+        p_customer: customer,
+        p_price: item?.price?.id ?? null,
+        p_status: event.type === 'customer.subscription.deleted' ? 'canceled' : String(obj.status ?? ''),
+        p_period_end: typeof end === 'number' ? iso(end) : null,
+        p_livemode: obj.livemode === true,
+        p_sent_at: iso(event.created),
+      })
+      if (result === 'unknown_price') console.error('[stripe-webhook] subscription price is not set up', item?.price?.id)
+      // Normal when this message beats the checkout message. The checkout one then finishes the job.
+      if (result === 'no_buyer') console.warn('[stripe-webhook] subscription has no buyer account yet', customer)
+      return
+    }
   }
 }
 
@@ -209,7 +178,7 @@ Deno.serve(async (req: Request) => {
   } catch {
     return new Response('Bad payload', { status: 400 })
   }
-  if (typeof event?.id !== 'string' || typeof event?.type !== 'string') {
+  if (typeof event?.id !== 'string' || typeof event?.type !== 'string' || !Number.isFinite(event?.created)) {
     return new Response('Bad event', { status: 400 })
   }
 
@@ -219,135 +188,16 @@ Deno.serve(async (req: Request) => {
   if (!adminKey) return new Response('Admin key not configured', { status: 503 })
   const supabase = createClient(Deno.env.get('SUPABASE_URL')!, adminKey)
 
-  // Kit events are safe to run twice, so they run before the ledger below. If this
-  // function is cut off halfway, Stripe's retry still records what the buyer paid for.
   try {
-    if (await handleKitEvent(supabase, event)) {
-      await supabase
-        .from('stripe_events')
-        .upsert({ id: event.id, type: event.type }, { onConflict: 'id', ignoreDuplicates: true })
-      return json({ received: true })
-    }
-  } catch (e) {
-    console.error('[stripe-webhook] kit event error:', e)
-    return new Response('Handler error', { status: 500 })
-  }
-
-  // Idempotency: first writer wins; duplicates ack without reprocessing.
-  const { error: ledgerErr } = await supabase
-    .from('stripe_events')
-    .insert({ id: event.id, type: event.type })
-  if (ledgerErr) {
-    if ((ledgerErr as AnyObj).code === '23505') return json({ received: true, duplicate: true })
-    console.error('[stripe-webhook] ledger error:', ledgerErr)
-    return new Response('Ledger error', { status: 500 })
-  }
-
-  try {
-    const obj: AnyObj = event.data?.object ?? {}
-
-    switch (event.type) {
-      case 'checkout.session.completed': {
-        // Link the Stripe customer to the Supabase user.
-        // Payment Link buy button appends ?client_reference_id=<user.id>.
-        const customerId = customerIdOf(obj)
-        let profileId: string | null =
-          typeof obj.client_reference_id === 'string' ? obj.client_reference_id : null
-        if (!profileId) {
-          const email = obj.customer_details?.email ?? obj.customer_email
-          if (email) {
-            const { data: p } = await supabase
-              .from('profiles')
-              .select('id')
-              .eq('email', email)
-              .maybeSingle()
-            profileId = p?.id ?? null
-          }
-        }
-        if (profileId && customerId) {
-          await supabase
-            .from('profiles')
-            .update({ stripe_customer_id: customerId })
-            .eq('id', profileId)
-        } else {
-          console.warn('[stripe-webhook] checkout completed but could not link customer', {
-            hasProfile: !!profileId,
-            hasCustomer: !!customerId,
-          })
-        }
-        break
-      }
-
-      case 'customer.subscription.created':
-      case 'customer.subscription.updated':
-      case 'customer.subscription.deleted': {
-        const customerId = customerIdOf(obj)
-        if (!customerId) break
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('id, is_founder, subscription_tier')
-          .eq('stripe_customer_id', customerId)
-          .maybeSingle()
-        if (!profile) {
-          console.warn('[stripe-webhook] subscription event for unknown customer', customerId)
-          break
-        }
-
-        const deleted = event.type === 'customer.subscription.deleted'
-        const status = deleted ? 'canceled' : subStatusToProfile(String(obj.status ?? ''))
-        const active = status === 'active'
-        const periodEnd =
-          typeof obj.current_period_end === 'number'
-            ? new Date(obj.current_period_end * 1000).toISOString()
-            : null
-
-        const updates: AnyObj = {
-          subscription_status: status,
-          current_period_end: periodEnd,
-          subscription_tier: active ? 'pro' : deleted ? 'free' : profile.subscription_tier,
-        }
-
-        // Founder cohort: first activation claims one of the first 1000 slots.
-        if (active && !profile.is_founder) {
-          const { data: claimed, error: claimErr } = await supabase.rpc('claim_founder_slot')
-          if (claimErr) console.error('[stripe-webhook] claim_founder_slot error:', claimErr)
-          if (claimed === true) updates.is_founder = true
-        }
-
-        await supabase.from('profiles').update(updates).eq('id', profile.id)
-        break
-      }
-
-      case 'invoice.paid': {
-        const customerId = customerIdOf(obj)
-        if (!customerId) break
-        await supabase
-          .from('profiles')
-          .update({ subscription_status: 'active' })
-          .eq('stripe_customer_id', customerId)
-        break
-      }
-
-      case 'invoice.payment_failed': {
-        const customerId = customerIdOf(obj)
-        if (!customerId) break
-        await supabase
-          .from('profiles')
-          .update({ subscription_status: 'past_due' })
-          .eq('stripe_customer_id', customerId)
-        break
-      }
-
-      default:
-        // Acknowledged but not handled — keep the ledger row so retries no-op.
-        break
-    }
-
+    await handleEvent(supabase, event)
+    // A record of what arrived. Access never depends on it.
+    const { error } = await supabase
+      .from('stripe_events')
+      .upsert({ id: event.id, type: event.type }, { onConflict: 'id', ignoreDuplicates: true })
+    if (error) console.error('[stripe-webhook] could not note the event:', error)
     return json({ received: true })
   } catch (e) {
     console.error('[stripe-webhook] handler error:', e)
-    // Release the ledger row so Stripe's retry can reprocess this event.
-    await supabase.from('stripe_events').delete().eq('id', event.id)
     return new Response('Handler error', { status: 500 })
   }
 })
