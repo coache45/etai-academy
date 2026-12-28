@@ -1,33 +1,11 @@
 import { ImageResponse } from 'next/og'
+import { getShare } from '@/lib/public-shares'
 
-// Branded OG card for shared Ada answers. Edge runtime; fetches the share row
-// via Supabase REST with the public anon key (shares are public-read by link).
+// Branded OG card for shared Ada answers. Edge runtime.
 export const runtime = 'edge'
 export const alt = 'Ada answers — ET AI Academy'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-type ShareRow = { question: string; answer: string }
-
-async function getShare(id: string): Promise<ShareRow | null> {
-  if (!UUID_RE.test(id)) return null
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  if (!url || !key) return null
-  try {
-    const res = await fetch(
-      `${url}/rest/v1/shares?id=eq.${id}&select=question,answer&limit=1`,
-      { headers: { apikey: key, Authorization: `Bearer ${key}` } }
-    )
-    if (!res.ok) return null
-    const rows = (await res.json()) as ShareRow[]
-    return rows[0] ?? null
-  } catch {
-    return null
-  }
-}
 
 export default async function Image({ params }: { params: { id: string } }) {
   const share = await getShare(params.id)

@@ -1,24 +1,11 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { createClient } from '@/lib/supabase/server'
+import { getCert } from '@/lib/public-shares'
 import { buttonVariants } from '@/components/ui/button'
 
-// Public certificate page (cert_shares is public-read by link).
+// Public certificate page (read by its link only).
 export const dynamic = 'force-dynamic'
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-async function getCert(id: string) {
-  if (!UUID_RE.test(id)) return null
-  const supabase = createClient()
-  const { data } = await supabase
-    .from('cert_shares')
-    .select('id, label, emoji, learner_name, awarded_at')
-    .eq('id', id)
-    .maybeSingle()
-  return data
-}
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   const cert = await getCert(params.id)

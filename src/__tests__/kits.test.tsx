@@ -68,6 +68,7 @@ const purchase = (user_id: string, extra: Row = {}): Row => ({
   user_id,
   livemode: false,
   refunded_at: null,
+  disputed_at: null,
   ...extra,
 })
 const as = (id: string | null) =>

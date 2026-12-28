@@ -20,7 +20,9 @@ export async function POST(req: Request) {
   }
 
   const { item_type, item_slug } = payload
-  if ((item_type !== 'guide' && item_type !== 'content') || !item_slug) {
+  // Slugs are short, lower-case words joined by dashes. Nothing else is stored.
+  const validSlug = typeof item_slug === 'string' && /^[a-z0-9-]{1,120}$/.test(item_slug)
+  if ((item_type !== 'guide' && item_type !== 'content') || !validSlug) {
     return NextResponse.json({ error: 'invalid_payload' }, { status: 400 })
   }
 

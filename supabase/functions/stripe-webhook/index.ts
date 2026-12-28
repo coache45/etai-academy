@@ -122,6 +122,54 @@ async function recordKitPurchase(supabase: any, session: AnyObj): Promise<void> 
   if (error) throw error
 }
 
+// Card disputes (chargebacks). A real dispute closes the kit and a won one opens
+// it again. A `warning_*` status is only a question from the bank, so it changes nothing.
+// deno-lint-ignore no-explicit-any
+async function recordKitDispute(supabase: any, dispute: AnyObj): Promise<void> {
+  if (typeof dispute.payment_intent !== 'string' || typeof dispute.status !== 'string') return
+  if (dispute.status.startsWith('warning_')) return
+  const update = supabase
+    .from('kit_purchases')
+    .update({ disputed_at: dispute.status === 'won' ? null : new Date().toISOString() })
+    .eq('payment_intent_id', dispute.payment_intent)
+  const { error } = await (dispute.status === 'won' ? update : update.is('disputed_at', null))
+  if (error) throw error
+}
+
+/** Runs a kit event. Returns false when the event is not about a kit payment. */
+// deno-lint-ignore no-explicit-any
+async function handleKitEvent(supabase: any, type: string, obj: AnyObj): Promise<boolean> {
+  switch (type) {
+    case 'checkout.session.completed':
+    case 'checkout.session.async_payment_succeeded':
+      // A one-time payment must never touch the subscription's customer link.
+      if (obj.mode !== 'payment') return false
+      await recordKitPurchase(supabase, obj)
+      return true
+
+    case 'charge.refunded': {
+      // `refunded` is true only for a full refund; a partial one keeps the kit.
+      if (obj.refunded !== true || typeof obj.payment_intent !== 'string') return true
+      const { error } = await supabase
+        .from('kit_purchases')
+        .update({ refunded_at: new Date().toISOString() })
+        .eq('payment_intent_id', obj.payment_intent)
+        .is('refunded_at', null)
+      if (error) throw error
+      return true
+    }
+
+    case 'charge.dispute.created':
+    case 'charge.dispute.updated':
+    case 'charge.dispute.closed':
+      await recordKitDispute(supabase, obj)
+      return true
+
+    default:
+      return false
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 })
 
@@ -148,6 +196,20 @@ Deno.serve(async (req: Request) => {
   if (!adminKey) return new Response('Admin key not configured', { status: 503 })
   const supabase = createClient(Deno.env.get('SUPABASE_URL')!, adminKey)
 
+  // Kit events are safe to run twice, so they run before the ledger below. If this
+  // function is cut off halfway, Stripe's retry still records what the buyer paid for.
+  try {
+    if (await handleKitEvent(supabase, event.type, event.data?.object ?? {})) {
+      await supabase
+        .from('stripe_events')
+        .upsert({ id: event.id, type: event.type }, { onConflict: 'id', ignoreDuplicates: true })
+      return json({ received: true })
+    }
+  } catch (e) {
+    console.error('[stripe-webhook] kit event error:', e)
+    return new Response('Handler error', { status: 500 })
+  }
+
   // Idempotency: first writer wins; duplicates ack without reprocessing.
   const { error: ledgerErr } = await supabase
     .from('stripe_events')
@@ -162,29 +224,7 @@ Deno.serve(async (req: Request) => {
     const obj: AnyObj = event.data?.object ?? {}
 
     switch (event.type) {
-      case 'checkout.session.async_payment_succeeded': {
-        if (obj.mode === 'payment') await recordKitPurchase(supabase, obj)
-        break
-      }
-
-      case 'charge.refunded': {
-        // `refunded` is true only for a full refund; a partial one keeps the kit.
-        if (obj.refunded !== true || typeof obj.payment_intent !== 'string') break
-        const { error } = await supabase
-          .from('kit_purchases')
-          .update({ refunded_at: new Date().toISOString() })
-          .eq('payment_intent_id', obj.payment_intent)
-          .is('refunded_at', null)
-        if (error) throw error
-        break
-      }
-
       case 'checkout.session.completed': {
-        // A one-time payment must never touch the subscription's customer link.
-        if (obj.mode === 'payment') {
-          await recordKitPurchase(supabase, obj)
-          break
-        }
         // Link the Stripe customer to the Supabase user.
         // Payment Link buy button appends ?client_reference_id=<user.id>.
         const customerId = customerIdOf(obj)

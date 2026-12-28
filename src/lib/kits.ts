@@ -94,7 +94,7 @@ export async function fetchKits(): Promise<Kit[]> {
   }))
 }
 
-/** Slugs this user has paid for in the current mode, refunds excluded. */
+/** Slugs this user has paid for in the current mode, refunds and open payment disputes excluded. */
 export async function fetchOwnedSlugs(mode: KitsMode, userId: string): Promise<Set<string>> {
   const { data, error } = await createServiceClient()
     .from('kit_purchases')
@@ -102,6 +102,7 @@ export async function fetchOwnedSlugs(mode: KitsMode, userId: string): Promise<S
     .eq('user_id', userId)
     .eq('livemode', mode === 'live')
     .is('refunded_at', null)
+    .is('disputed_at', null)
   if (error) throw error
   return new Set(data.map((p) => p.kit_slug))
 }
