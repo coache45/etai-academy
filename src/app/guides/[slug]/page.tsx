@@ -14,6 +14,10 @@ interface PageProps {
   params: Promise<{ slug: string }>
 }
 
+// Each lesson page is built on its first visit, then shared by everyone.
+export const revalidate = 300
+export const generateStaticParams = () => []
+
 /**
  * One lesson, laid out as a readable article (2026-12-02): ~680px measure,
  * 18px+ body, chapters flow as sections instead of stacked cards, and big
@@ -71,7 +75,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function GuideViewerPage({ params }: PageProps) {
   const guide = await fetchGuideBySlug((await params).slug)
 
-  if (!guide || !guide.is_published) {
+  if (!guide) {
     notFound()
   }
 

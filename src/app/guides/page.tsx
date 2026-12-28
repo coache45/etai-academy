@@ -55,7 +55,7 @@ export default async function AcademyPage({ searchParams }: PageProps) {
     slug: g.slug,
     category: g.category,
     difficulty: g.difficulty,
-    chapterCount: g.chapters.length,
+    chapterCount: g.chapterCount,
   }))
 
   return (
