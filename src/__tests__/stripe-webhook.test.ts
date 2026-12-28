@@ -29,7 +29,8 @@ vi.mock('@supabase/supabase-js', () => ({
         },
         upsert: async (row: Row) => {
           if (h.failUpsert) return { error: new Error('db down') }
-          if (!rows.some((r) => r.checkout_session_id === row.checkout_session_id)) rows.push(row)
+          const key = table === 'stripe_events' ? 'id' : 'checkout_session_id'
+          if (!rows.some((r) => r[key] === row[key])) rows.push(row)
           return { error: null }
         },
         update: (v: Row) => ((run = () => hits().forEach((r) => Object.assign(r, v))), q),
@@ -74,8 +75,8 @@ beforeEach(() => {
 })
 
 let n = 0
-function send(type: string, object: Row, { id = `evt_${++n}`, secret = SECRET } = {}) {
-  const body = JSON.stringify({ id, type, data: { object } })
+function send(type: string, object: Row, { id = `evt_${++n}`, secret = SECRET, created = n } = {}) {
+  const body = JSON.stringify({ id, type, created, data: { object } })
   const t = Math.floor(Date.now() / 1000)
   const v1 = createHmac('sha256', secret).update(`${t}.${body}`).digest('hex')
   return handler(
@@ -154,6 +155,44 @@ describe('stripe webhook: kits', () => {
     expect(h.db.kit_purchases[0].refunded_at).toBeNull()
     await send('charge.refunded', { payment_intent: 'pi_1', refunded: true })
     expect(h.db.kit_purchases[0].refunded_at).toEqual(expect.any(String))
+  })
+})
+
+describe('stripe webhook: kits, when things go wrong', () => {
+  it('records the kit on a retry even if the first try was cut off after the ledger', async () => {
+    h.db.stripe_events = [{ id: 'evt_cut', type: 'checkout.session.completed' }]
+    await send('checkout.session.completed', session(), { id: 'evt_cut' })
+    expect(h.db.kit_purchases).toHaveLength(1)
+  })
+
+  it('closes the kit on a dispute and opens it again when the dispute is won', async () => {
+    const row: Row = { checkout_session_id: 'cs_1', payment_intent_id: 'pi_1', refunded_at: null, disputed_at: null }
+    h.db.kit_purchases = [row]
+    await send('charge.dispute.created', { payment_intent: 'pi_1', status: 'needs_response' })
+    expect(row.disputed_at).toEqual(expect.any(String))
+    await send('charge.dispute.closed', { payment_intent: 'pi_1', status: 'won' })
+    expect(row.disputed_at).toBeNull()
+    await send('charge.dispute.closed', { payment_intent: 'pi_1', status: 'lost' })
+    expect(row.disputed_at).toEqual(expect.any(String))
+    expect(row.refunded_at).toBeNull()
+  })
+
+  it('ignores an old dispute message that arrives after the win', async () => {
+    const row: Row = { checkout_session_id: 'cs_1', payment_intent_id: 'pi_1', refunded_at: null, disputed_at: null }
+    h.db.kit_purchases = [row]
+    await send('charge.dispute.created', { payment_intent: 'pi_1', status: 'needs_response' }, { created: 100 })
+    await send('charge.dispute.closed', { payment_intent: 'pi_1', status: 'won' }, { created: 200 })
+    await send('charge.dispute.created', { payment_intent: 'pi_1', status: 'needs_response' }, { created: 100 })
+    await send('charge.dispute.updated', { payment_intent: 'pi_1', status: 'under_review' }, { created: 150 })
+    expect(row.disputed_at).toBeNull()
+  })
+
+  it('leaves the kit open when the bank only asks a question, or the payment is someone else’s', async () => {
+    const row: Row = { checkout_session_id: 'cs_1', payment_intent_id: 'pi_1', refunded_at: null, disputed_at: null }
+    h.db.kit_purchases = [row]
+    await send('charge.dispute.created', { payment_intent: 'pi_1', status: 'warning_needs_response' })
+    await send('charge.dispute.created', { payment_intent: 'pi_2', status: 'needs_response' })
+    expect(row.disputed_at).toBeNull()
   })
 })
 

@@ -54,13 +54,9 @@ const nextConfig = {
   experimental: {
     serverComponentsExternalPackages: [],
   },
+  // Pictures are served as they are. The one next/image on the site is a small banner.
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**.supabase.co',
-      },
-    ],
+    unoptimized: true,
   },
   async headers() {
     return [

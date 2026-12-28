@@ -1,25 +1,12 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { createClient } from '@/lib/supabase/server'
+import { getShare } from '@/lib/public-shares'
 import { isTutorEnabled } from '@/lib/tutor/flag'
 import { buttonVariants } from '@/components/ui/button'
 
-// Public share page for an Ada answer (shares table is public-read by link).
+// Public share page for an Ada answer (read by its link only).
 export const dynamic = 'force-dynamic'
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-async function getShare(id: string) {
-  if (!UUID_RE.test(id)) return null
-  const supabase = createClient()
-  const { data } = await supabase
-    .from('shares')
-    .select('id, question, answer, created_at')
-    .eq('id', id)
-    .maybeSingle()
-  return data
-}
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   const share = await getShare(params.id)

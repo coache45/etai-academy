@@ -71,7 +71,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function GuideViewerPage({ params }: PageProps) {
   const guide = await fetchGuideBySlug(params.slug)
 
-  if (!guide) {
+  if (!guide || !guide.is_published) {
     notFound()
   }
 
