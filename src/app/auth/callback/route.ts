@@ -12,7 +12,8 @@ function safeNext(next: string | null, origin: string): string {
   }
   try {
     const target = new URL(next, origin)
-    if (target.origin !== origin) return DEFAULT_NEXT
+    // "/..//evil.com" tidies up to "//evil.com", which a browser reads as another site.
+    if (target.origin !== origin || target.pathname.startsWith('//')) return DEFAULT_NEXT
     return `${target.pathname}${target.search}${target.hash}`
   } catch {
     return DEFAULT_NEXT

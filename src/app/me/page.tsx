@@ -172,9 +172,9 @@ export default async function MePage() {
         </ul>
       )}
 
-      {(paymentLink || (ents.tier === 'pro' && portalUrl)) && (
+      {(paymentLink || (profile?.subscription_tier === 'pro' && portalUrl)) && (
         <div className="mt-16">
-          {ents.tier !== 'pro' && paymentLink && (
+          {profile?.subscription_tier !== 'pro' && paymentLink && (
             <div className="ea-card p-8">
               <p className="ea-heading text-2xl text-white">Go Pro: $9/mo or $79/yr</p>
               <p className="mt-2 text-lg text-ea-body">
@@ -186,7 +186,7 @@ export default async function MePage() {
               </a>
             </div>
           )}
-          {ents.tier === 'pro' && portalUrl && (
+          {profile?.subscription_tier === 'pro' && portalUrl && (
             <a href={portalUrl} className={buttonVariants({ variant: 'outline' })}>
               Manage your subscription
             </a>
