@@ -18,7 +18,7 @@ const dollars = (cents: number) =>
     minimumFractionDigits: cents % 100 ? 2 : 0,
   })
 
-export default async function KitsPage({ searchParams }: { searchParams: { paid?: string } }) {
+export default async function KitsPage({ searchParams }: { searchParams: Promise<{ paid?: string }> }) {
   const mode = getKitsMode()
   if (mode === 'off') notFound()
 
@@ -43,7 +43,7 @@ export default async function KitsPage({ searchParams }: { searchParams: { paid?
           Test mode. Only admins can see this page, and no real card is charged.
         </p>
       )}
-      {searchParams.paid && (
+      {(await searchParams).paid && (
         <p role="status" className="mt-8 rounded-3xl border border-ea-cyan/40 p-6 text-lg text-white">
           Thank you! Your download buttons show up below. If you don&apos;t see them yet, wait a minute and
           refresh this page.

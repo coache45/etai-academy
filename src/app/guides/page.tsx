@@ -11,11 +11,11 @@ import { buttonVariants } from '@/components/ui/button'
 import SignedOutOnly from '@/components/site/SignedOutOnly'
 
 interface PageProps {
-  searchParams: { category?: string; tab?: string }
+  searchParams: Promise<{ category?: string; tab?: string }>
 }
 
-export function generateMetadata({ searchParams }: PageProps): Metadata {
-  return libraryMetadata(searchParams.category)
+export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
+  return libraryMetadata((await searchParams).category)
 }
 
 // Library surfaces. Explore and The O-Spot are parked behind flags (2026-12-02):
@@ -28,6 +28,7 @@ const CONTENT_TABS = [
 ] as const
 
 export default async function AcademyPage({ searchParams }: PageProps) {
+  const { category } = await searchParams
   const tutorEnabled = isTutorEnabled()
   const tabs = CONTENT_TABS.filter(
     (t) =>
@@ -36,8 +37,8 @@ export default async function AcademyPage({ searchParams }: PageProps) {
       (t.key !== 'podcast' || isPodcastEnabled()),
   )
   const initialCategory =
-    searchParams.category && searchParams.category !== 'manufacturing' && isPublicCategory(searchParams.category)
-      ? searchParams.category
+    category && category !== 'manufacturing' && isPublicCategory(category)
+      ? category
       : undefined
 
   const guides = await fetchPublishedGuides()
@@ -54,7 +55,7 @@ export default async function AcademyPage({ searchParams }: PageProps) {
     slug: g.slug,
     category: g.category,
     difficulty: g.difficulty,
-    chapterCount: g.chapters.length,
+    chapterCount: g.chapterCount,
   }))
 
   return (

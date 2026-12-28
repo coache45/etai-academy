@@ -8,8 +8,8 @@ import { buttonVariants } from '@/components/ui/button'
 // Public share page for an Ada answer (read by its link only).
 export const dynamic = 'force-dynamic'
 
-export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
-  const share = await getShare(params.id)
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const share = await getShare((await params).id)
   if (!share) return { title: 'Ada — ET AI Academy' }
   const q = share.question.slice(0, 90)
   return {
@@ -24,8 +24,8 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   }
 }
 
-export default async function SharePage({ params }: { params: { id: string } }) {
-  const share = await getShare(params.id)
+export default async function SharePage({ params }: { params: Promise<{ id: string }> }) {
+  const share = await getShare((await params).id)
   if (!share) notFound()
 
   return (

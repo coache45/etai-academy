@@ -11,8 +11,12 @@ import { intellitronicsNext } from '@/lib/guides/shelves'
 import { guideMetadata } from '@/lib/seo'
 
 interface PageProps {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }
+
+// Each lesson page is built on its first visit, then shared by everyone.
+export const revalidate = 300
+export const generateStaticParams = () => []
 
 /**
  * One lesson, laid out as a readable article (2026-12-02): ~680px measure,
@@ -65,13 +69,13 @@ function Chapter({ chapter, index }: { chapter: GuideChapter; index: number }) {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  return guideMetadata(await fetchGuideBySlug(params.slug))
+  return guideMetadata(await fetchGuideBySlug((await params).slug))
 }
 
 export default async function GuideViewerPage({ params }: PageProps) {
-  const guide = await fetchGuideBySlug(params.slug)
+  const guide = await fetchGuideBySlug((await params).slug)
 
-  if (!guide || !guide.is_published) {
+  if (!guide) {
     notFound()
   }
 

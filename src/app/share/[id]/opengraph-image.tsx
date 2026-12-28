@@ -7,8 +7,8 @@ export const alt = 'Ada answers — ET AI Academy'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-export default async function Image({ params }: { params: { id: string } }) {
-  const share = await getShare(params.id)
+export default async function Image({ params }: { params: Promise<{ id: string }> }) {
+  const share = await getShare((await params).id)
   const question = (share?.question ?? 'Ask Ada anything').slice(0, 120)
   const answer = (share?.answer ?? 'Plain-English answers from the free AI Academy.').slice(0, 220)
 

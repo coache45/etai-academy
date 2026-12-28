@@ -2,26 +2,60 @@
  * Server-side data access for ELI5 guides.
  * Uses the admin client to bypass RLS for admin/generate operations.
  */
+import { revalidateTag, unstable_cache } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/admin'
-import type { ELI5Guide, ELI5GuideInsert, ELI5GuideUpdate, GuideCategory } from '@/types/guides'
+import type { ELI5Guide, ELI5GuideInsert, ELI5GuideUpdate } from '@/types/guides'
 
-export async function fetchPublishedGuides(category?: GuideCategory): Promise<ELI5Guide[]> {
-  const supabase = createAdminClient()
+const GUIDES_TAG = 'guides'
+// Lessons edited straight in the database show up within this many seconds.
+const GUIDES_SECONDS = 300
 
-  let query = supabase
-    .from('eli5_guides')
-    .select('*')
-    .eq('is_published', true)
-    .order('created_at', { ascending: false })
+export type ListedGuide = Omit<ELI5Guide, 'chapters' | 'is_published' | 'created_at' | 'updated_at'> & {
+  chapterCount: number
+}
 
-  if (category && category !== 'general') {
-    query = query.eq('category', category)
-  }
+/**
+ * Every published lesson without its text, newest first. Shared by all visitors.
+ * Throws on a database error, so an empty list is never remembered.
+ */
+export const fetchPublishedGuides = unstable_cache(
+  async (): Promise<ListedGuide[]> => {
+    const { data, error } = await createAdminClient()
+      .from('eli5_guides')
+      .select('id, title, tagline, emoji, slug, category, difficulty, chapters')
+      .eq('is_published', true)
+      .order('created_at', { ascending: false })
 
-  const { data, error } = await query
+    if (error || !data) throw new Error('Could not read the lesson list')
+    return (data as unknown as ELI5Guide[]).map(({ chapters, ...guide }) => ({
+      ...guide,
+      chapterCount: chapters.length,
+    }))
+  },
+  ['published-guides'],
+  { tags: [GUIDES_TAG], revalidate: GUIDES_SECONDS }
+)
 
-  if (error || !data) return []
-  return data as unknown as ELI5Guide[]
+const readGuide = unstable_cache(
+  async (slug: string): Promise<ELI5Guide | null> => {
+    const { data, error } = await createAdminClient()
+      .from('eli5_guides')
+      .select('*')
+      .eq('slug', slug)
+      .eq('is_published', true)
+      .maybeSingle()
+
+    if (error) throw new Error('Could not read the lesson')
+    return data as unknown as ELI5Guide | null
+  },
+  ['published-guide'],
+  { tags: [GUIDES_TAG], revalidate: GUIDES_SECONDS }
+)
+
+/** One published lesson, or null. A made-up address is answered from the list, without a database read. */
+export async function fetchGuideBySlug(slug: string): Promise<ELI5Guide | null> {
+  const listed = (await fetchPublishedGuides()).some((g) => g.slug === slug)
+  return listed ? readGuide(slug) : null
 }
 
 /**
@@ -51,19 +85,6 @@ export async function fetchAllGuides(): Promise<ELI5Guide[]> {
   return data as unknown as ELI5Guide[]
 }
 
-export async function fetchGuideBySlug(slug: string): Promise<ELI5Guide | null> {
-  const supabase = createAdminClient()
-
-  const { data, error } = await supabase
-    .from('eli5_guides')
-    .select('*')
-    .eq('slug', slug)
-    .single()
-
-  if (error || !data) return null
-  return data as unknown as ELI5Guide
-}
-
 export async function insertGuide(guide: ELI5GuideInsert): Promise<ELI5Guide | null> {
   const supabase = createAdminClient()
 
@@ -74,6 +95,7 @@ export async function insertGuide(guide: ELI5GuideInsert): Promise<ELI5Guide | n
     .single()
 
   if (error || !data) return null
+  revalidateTag(GUIDES_TAG)
   return data as unknown as ELI5Guide
 }
 
@@ -88,6 +110,7 @@ export async function updateGuide(id: string, updates: ELI5GuideUpdate): Promise
     .single()
 
   if (error || !data) return null
+  revalidateTag(GUIDES_TAG)
   return data as unknown as ELI5Guide
 }
 
@@ -99,6 +122,7 @@ export async function deleteGuide(id: string): Promise<boolean> {
     .delete()
     .eq('id', id)
 
+  if (!error) revalidateTag(GUIDES_TAG)
   return !error
 }
 

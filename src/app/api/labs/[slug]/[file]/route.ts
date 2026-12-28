@@ -9,8 +9,9 @@ export const dynamic = 'force-dynamic'
  * "kits" storage at <slug>/lab/. Its scripts hold every answer, so EVERY file
  * is checked here, not only the page.
  */
-export async function GET(req: Request, { params }: { params: { slug: string; file: string } }) {
-  const isPage = params.file === 'index.html'
+export async function GET(req: Request, { params }: { params: Promise<{ slug: string; file: string }> }) {
+  const { slug, file: name } = await params
+  const isPage = name === 'index.html'
   // People who open the page get sent somewhere useful. Scripts just get a refusal.
   const refuse = (status: number, message: string, goTo: string) => {
     const res = isPage
@@ -26,7 +27,7 @@ export async function GET(req: Request, { params }: { params: { slug: string; fi
     )
 
   const mode = getKitsMode()
-  const type = labFileType(params.slug, params.file)
+  const type = labFileType(slug, name)
   if (mode === 'off' || !type) return notFound()
 
   const { data, error } = await createClient().auth.getUser()
@@ -36,11 +37,11 @@ export async function GET(req: Request, { params }: { params: { slug: string; fi
 
   try {
     const owned = await fetchOwnedSlugs(mode, user.id)
-    if (!owned.has(params.slug)) return refuse(403, 'You have not bought this lab.', '/kits')
+    if (!owned.has(slug)) return refuse(403, 'You have not bought this lab.', '/kits')
 
     const file = await createServiceClient()
       .storage.from('kits')
-      .download(`${params.slug}/lab/${params.file}`)
+      .download(`${slug}/lab/${name}`)
     if (file.error) {
       console.error('[labs] file error:', file.error)
       return notFound()
