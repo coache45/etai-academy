@@ -21,7 +21,7 @@ Kit names, prices, links and files live in the database and private storage, nev
 - Safety text approved, then `cleared_for_sale = true` on that kit. Live mode lists nothing else.
 - Live payment links, live webhook secret. A test link never shows in live mode, and a live link never shows in test mode.
 - `/trust` adds what is stored about a purchase by itself once `KITS_MODE=live` is built. Read that page after the redeploy.
-- The license and refund words on `/kits/terms` are approved, then `TERMS_APPROVED = true` in `src/lib/kits.ts`. Until then live mode shows no Buy button.
+- The license and refund words on `/kits/terms` are the ones a person approved (2026-12-28). Any change to them needs a new yes.
 
 ## Roll back
 Before any real sale: remove `KITS_MODE` and redeploy. The shop is a 404 again and nothing else needs undoing.
