@@ -132,15 +132,17 @@ describe('license and refunds', () => {
     await expect(terms()).rejects.toThrow('NEXT_NOT_FOUND')
   })
 
-  it('says it is a draft, and the shop links to it', async () => {
+  it('is no longer a draft, and the shop links to it', async () => {
     as(ADMIN)
-    expect(await terms()).toContain('not approved or in use yet')
+    const words = await terms()
+    expect(words).not.toContain('Draft')
+    expect(words).toContain('within 30 days for a full refund')
     expect(await page()).toContain('href="/kits/terms"')
   })
 
-  it('shows no Buy button in live mode until the words are approved', async () => {
+  it('shows no Buy button in live mode while the kit has only a test link', async () => {
     vi.stubEnv('KITS_MODE', 'live')
-    h.db.kits = [kit('two', { cleared_for_sale: true, payment_link_url: LIVE_LINK })]
+    h.db.kits = [kit('two', { cleared_for_sale: true })]
     as(OTHER)
     const html = await page()
     expect(html).toContain('Not ready to buy yet')

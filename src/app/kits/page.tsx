@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { buttonVariants } from '@/components/ui/button'
-import { buyUrl, canSeeKits, fetchKits, fetchOwnedSlugs, fileHref, getKitsMode, TERMS_APPROVED } from '@/lib/kits'
+import { buyUrl, canSeeKits, fetchKits, fetchOwnedSlugs, fileHref, getKitsMode } from '@/lib/kits'
 import { createClient } from '@/lib/supabase/server'
 
 export const dynamic = 'force-dynamic'
@@ -27,7 +27,6 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
   } = await createClient().auth.getUser()
   if (!canSeeKits(mode, user?.id)) notFound()
 
-  const canBuy = mode === 'test' || TERMS_APPROVED
   const owned = user ? await fetchOwnedSlugs(mode, user.id) : new Set<string>()
   const kits = (await fetchKits()).filter((k) => mode === 'test' || k.clearedForSale || owned.has(k.slug))
 
@@ -54,7 +53,7 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
 
       <ul className="mt-12 grid gap-6 md:grid-cols-2">
         {kits.map((kit) => {
-          const buy = user && canBuy ? buyUrl(mode, kit.paymentLinkUrl, user.id) : null
+          const buy = user ? buyUrl(mode, kit.paymentLinkUrl, user.id) : null
           return (
             <li key={kit.slug} className="ea-card flex flex-col p-8">
               <h2 className="ea-heading text-2xl text-white">{kit.title}</h2>

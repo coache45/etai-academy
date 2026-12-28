@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { buttonVariants } from '@/components/ui/button'
-import { canSeeKits, getKitsMode, TERMS_APPROVED } from '@/lib/kits'
+import { canSeeKits, getKitsMode } from '@/lib/kits'
 import { createClient } from '@/lib/supabase/server'
 
 export const dynamic = 'force-dynamic'
@@ -36,22 +36,6 @@ export default async function KitTermsPage() {
         <h1 className="ea-display text-5xl text-white sm:text-6xl">License and refunds</h1>
         <p className="mt-5 text-xl text-ea-body">What you can do with your download, in plain English.</p>
 
-        {!TERMS_APPROVED && (
-          <p className="mt-8 rounded-3xl border border-ea-gold/60 p-6 text-lg text-ea-gold">
-            Draft. These words are not approved or in use yet.
-          </p>
-        )}
-
-        <Section title="Family packets">
-          <p>One purchase covers one household. A grown-up buys it and uses it with the children at home.</p>
-          <p>You may print as many copies as your household needs and keep the files for good.</p>
-          <p>
-            You may not sell the files, post them online, or send them to other families. A classroom or group needs
-            its own permission: write to us first.
-          </p>
-          <p>It is for learning and fun. It does not replace a teacher, a doctor or your own judgment.</p>
-        </Section>
-
         <Section title="Trainer kits">
           <p>One purchase covers one workplace, meaning one street address. A second site needs its own kit.</p>
           <p>
@@ -62,6 +46,7 @@ export default async function KitTermsPage() {
             You may not resell the kit, post the files publicly, give them to another company, or put them inside
             another product. Keep the ET AI name and the source list on every copy.
           </p>
+          <p>Printed pocket cards are made to be given away.</p>
           <p>
             Your edits are yours to check. Don&apos;t say ET AI, or any organization in the source list, approved your
             version.
@@ -69,6 +54,13 @@ export default async function KitTermsPage() {
           <p>
             A kit is not legal advice, a company policy, or approval of any AI tool. A teach-back record shows one
             conversation on one day. It is not a certificate. Your company&apos;s rule wins wherever it is stricter.
+          </p>
+        </Section>
+
+        <Section title="Updates">
+          <p>
+            Updates that fix mistakes are free. Your download buttons always give you the newest version. If you find
+            a mistake, write to us and we will fix it.
           </p>
         </Section>
 
