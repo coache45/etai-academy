@@ -51,9 +51,6 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
-  experimental: {
-    serverComponentsExternalPackages: [],
-  },
   // Pictures are served as they are. The one next/image on the site is a small banner.
   images: {
     unoptimized: true,

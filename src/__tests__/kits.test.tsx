@@ -73,9 +73,9 @@ const purchase = (user_id: string, extra: Row = {}): Row => ({
 })
 const as = (id: string | null) =>
   h.getUser.mockResolvedValue({ data: { user: id ? { id } : null }, error: null })
-const page = async (searchParams = {}) => renderToStaticMarkup(await KitsPage({ searchParams }))
+const page = async (searchParams = {}) => renderToStaticMarkup(await KitsPage({ searchParams: Promise.resolve(searchParams) }))
 const download = (slug = 'one', file = 'guide') =>
-  GET(new Request('http://localhost/x'), { params: { slug, file } })
+  GET(new Request('http://localhost/x'), { params: Promise.resolve({ slug, file }) })
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -245,7 +245,7 @@ describe('downloads', () => {
 
 describe('playing a paid lab', () => {
   const open = (file = 'index.html', slug = 'one') =>
-    openLab(new Request('http://localhost/x'), { params: { slug, file } })
+    openLab(new Request('http://localhost/x'), { params: Promise.resolve({ slug, file }) })
 
   beforeEach(() => {
     vi.stubEnv('KITS_MODE', 'live')

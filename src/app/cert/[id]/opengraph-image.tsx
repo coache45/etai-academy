@@ -7,8 +7,8 @@ export const alt = 'Certificate of Achievement — ET AI Academy'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-export default async function Image({ params }: { params: { id: string } }) {
-  const cert = await getCert(params.id)
+export default async function Image({ params }: { params: Promise<{ id: string }> }) {
+  const cert = await getCert((await params).id)
   const learner = (cert?.learner_name ?? 'An Academy learner').slice(0, 60)
   const label = (cert?.label ?? 'Academy Achievement').slice(0, 60)
   const emoji = cert?.emoji ?? '🏅'

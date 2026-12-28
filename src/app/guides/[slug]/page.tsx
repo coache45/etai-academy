@@ -11,7 +11,7 @@ import { intellitronicsNext } from '@/lib/guides/shelves'
 import { guideMetadata } from '@/lib/seo'
 
 interface PageProps {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }
 
 /**
@@ -65,11 +65,11 @@ function Chapter({ chapter, index }: { chapter: GuideChapter; index: number }) {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  return guideMetadata(await fetchGuideBySlug(params.slug))
+  return guideMetadata(await fetchGuideBySlug((await params).slug))
 }
 
 export default async function GuideViewerPage({ params }: PageProps) {
-  const guide = await fetchGuideBySlug(params.slug)
+  const guide = await fetchGuideBySlug((await params).slug)
 
   if (!guide || !guide.is_published) {
     notFound()

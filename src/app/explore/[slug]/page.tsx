@@ -8,7 +8,7 @@ import { MarkComplete } from '@/components/MarkComplete'
 export const dynamic = 'force-dynamic'
 
 interface PageProps {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }
 
 type Step = { title: string }
@@ -16,7 +16,7 @@ type Step = { title: string }
 export default async function ContentDetailPage({ params }: PageProps) {
   // Parked 2026-12-02 (Ernest): hidden until EXPLORE_ENABLED=true. Code kept.
   if (!isExploreEnabled()) notFound()
-  const item = await fetchContentBySlug(params.slug)
+  const item = await fetchContentBySlug((await params).slug)
   if (!item || !item.is_published) notFound()
 
   const pillar = PILLAR_CONFIG[item.pillar]

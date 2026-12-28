@@ -7,8 +7,8 @@ import { buttonVariants } from '@/components/ui/button'
 // Public certificate page (read by its link only).
 export const dynamic = 'force-dynamic'
 
-export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
-  const cert = await getCert(params.id)
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const cert = await getCert((await params).id)
   if (!cert) return { title: 'Certificate · ET AI Academy' }
   return {
     title: `${cert.learner_name} — ${cert.label} · ET AI Academy`,
@@ -22,8 +22,8 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   }
 }
 
-export default async function CertificatePage({ params }: { params: { id: string } }) {
-  const cert = await getCert(params.id)
+export default async function CertificatePage({ params }: { params: Promise<{ id: string }> }) {
+  const cert = await getCert((await params).id)
   if (!cert) notFound()
 
   const date = new Date(cert.awarded_at).toLocaleDateString('en-US', {

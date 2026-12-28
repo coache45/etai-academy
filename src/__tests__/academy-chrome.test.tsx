@@ -73,7 +73,7 @@ function withoutOutboundOneHealthLink(html: string) {
 
 const routes: Array<[string, () => Promise<string>]> = [
   ['/', async () => render(<HomePage />)],
-  ['/guides', async () => render(await GuidesPage({ searchParams: {} }))],
+  ['/guides', async () => render(await GuidesPage({ searchParams: Promise.resolve({}) }))],
   ['/login', async () => render(<LoginPage />)],
   ['/not-found', async () => render(<NotFound />)],
 ]
@@ -175,7 +175,7 @@ describe('Button variants', () => {
 describe('Parked surfaces (PODCAST_ENABLED / EXPLORE_ENABLED unset)', () => {
   const linkedRoutes: Array<[string, () => Promise<string>]> = [
     ['/', async () => render(<HomePage />)],
-    ['/guides', async () => render(await GuidesPage({ searchParams: {} }))],
+    ['/guides', async () => render(await GuidesPage({ searchParams: Promise.resolve({}) }))],
   ]
 
   it.each(linkedRoutes)('%s does not link to /podcast or /explore', async (_r, renderRoute) => {
